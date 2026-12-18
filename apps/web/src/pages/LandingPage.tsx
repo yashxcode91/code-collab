@@ -6,19 +6,14 @@ import {
   Box,
   CheckCircle2,
   ChevronDown,
-  Cpu,
-  Database,
   Eye,
   GitBranch,
   Globe,
-  Layers,
   Lock,
   Menu,
   Network,
   Play,
   Search,
-  Server,
-  Shield,
   Sparkles,
   Terminal,
   Users,
@@ -33,18 +28,6 @@ import { useAuth } from '@/context/AuthContext';
 // ============================================================================
 // CONSTANTS & CATALOG DATA
 // ============================================================================
-
-const TECH_STRIP = [
-  { name: 'React 18', role: 'Component Framework', icon: Globe },
-  { name: 'TypeScript 5', role: 'Strict Static Types', icon: Cpu },
-  { name: 'Node.js 20', role: 'Event Loop Backend', icon: Server },
-  { name: 'PostgreSQL 16', role: 'Relational Database', icon: Database },
-  { name: 'Redis 7', role: 'Pub/Sub & Cache', icon: Zap },
-  { name: 'Docker Engine', role: 'Isolated Sandboxes', icon: Box },
-  { name: 'Monaco Editor', role: 'VS Code Desktop Core', icon: Terminal },
-  { name: 'Yjs CRDTs', role: 'Conflict-Free Sync', icon: Network },
-  { name: 'Prisma ORM', role: 'Type-Safe ORM Client', icon: Layers },
-];
 
 const CORE_FEATURES = [
   {
@@ -542,23 +525,7 @@ export function LandingPage() {
               </a>
             </div>
 
-            {/* Verified Operational Invariants */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-6 font-mono text-[11px] text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                <span>Zero Installation Required</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                <span>Isolated Docker Sandboxes</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                <span>Yjs Sub-25ms CRDT Sync</span>
-              </span>
-            </div>
-
-            {/* Genuine High-Fidelity Studio Interface Preview */}
+            {/* Studio Interface Preview */}
             <div className="mt-14 relative mx-auto max-w-5xl">
               <div className="glass-mirror overflow-hidden rounded-2xl sm:rounded-3xl border border-border/80 shadow-2xl">
                 {/* Simulated Studio Window Title Bar */}
@@ -683,10 +650,10 @@ export function LandingPage() {
                         [Redis] Pub/Sub synchronized (0.8ms)
                       </div>
                       <div className="text-emerald-300 font-medium">
-                        ✓ 35 Vitest tests passed
+                        ✓ Listening on :4000
                       </div>
                       <div className="text-primary font-medium">
-                        ✓ 14 Playwright E2E passed
+                        ✓ Ready for connections
                       </div>
                       <div className="mt-3 rounded border border-border/60 bg-foreground/[0.04] p-2">
                         <div className="text-[9px] text-muted-foreground">Web Preview</div>
@@ -707,43 +674,12 @@ export function LandingPage() {
         </section>
 
         {/* ================================================================== */}
-        {/* SECTION C — TECHNOLOGY STRIP */}
-        {/* ================================================================== */}
-        <section className="border-y border-border/60 bg-foreground/[0.02] py-8">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <p className="text-center font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-6">
-              Engineered with modern production technologies
-            </p>
-
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 md:grid-cols-9">
-              {TECH_STRIP.map((tech) => {
-                const IconComponent = tech.icon;
-                return (
-                  <div
-                    key={tech.name}
-                    className="glass-control flex flex-col items-center justify-center rounded-xl p-3 text-center transition-all hover:border-primary/40 hover:scale-[1.02]"
-                  >
-                    <IconComponent className="h-5 w-5 text-primary mb-1.5" />
-                    <div className="font-semibold text-foreground text-xs">{tech.name}</div>
-                    <div className="text-[9px] text-muted-foreground">{tech.role}</div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* ================================================================== */}
         {/* SECTION D — FEATURE SHOWCASE */}
         {/* ================================================================== */}
-        <section id="features" className="py-20 md:py-28 scroll-mt-16">
+        <section id="features" className="border-t border-border/60 py-20 md:py-28 scroll-mt-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                <Layers className="h-3.5 w-3.5" />
-                <span>Feature Showcase</span>
-              </div>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 Everything You Need to Build, Test & Ship
               </h2>
               <p className="mt-3 text-sm text-muted-foreground sm:text-base leading-relaxed">
@@ -776,11 +712,6 @@ export function LandingPage() {
                         {feature.description}
                       </p>
                     </div>
-
-                    <div className="pt-2 border-t border-border/40 font-mono text-[10px] text-muted-foreground flex items-center gap-1">
-                      <span>Verified capability</span>
-                      <CheckCircle2 className="h-3 w-3 text-emerald-400" />
-                    </div>
                   </div>
                 );
               })}
@@ -797,15 +728,11 @@ export function LandingPage() {
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                <Zap className="h-3.5 w-3.5" />
-                <span>Workflow Architecture</span>
-              </div>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 From Idea to Execution in Four Simple Steps
               </h2>
               <p className="mt-3 text-sm text-muted-foreground sm:text-base leading-relaxed">
-                Devnolith eliminates setup friction so you can focus strictly on writing and reviewing code.
+                Start coding in the browser with zero local setup.
               </p>
             </div>
 
@@ -844,16 +771,9 @@ export function LandingPage() {
         <section className="py-20 md:py-28 border-t border-border/60">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                <Terminal className="h-3.5 w-3.5" />
-                <span>Product Deep Dive</span>
-              </div>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 Explore the Developer Experience
               </h2>
-              <p className="mt-3 text-sm text-muted-foreground sm:text-base leading-relaxed">
-                Inspect the actual surfaces that power the Devnolith cloud environment.
-              </p>
             </div>
 
             {/* Showcase Selector Tabs */}
@@ -925,7 +845,6 @@ export function LandingPage() {
                       <div className="glass-surface rounded-2xl p-5 border border-border/70 font-mono text-xs space-y-3">
                         <div className="flex items-center justify-between border-b border-border/50 pb-2 text-muted-foreground text-[11px]">
                           <span>Active View: {tab.label}</span>
-                          <span className="text-emerald-400">Operational</span>
                         </div>
 
                         {tab.id === 'editor' && (
@@ -956,13 +875,12 @@ export function LandingPage() {
 
                         {tab.id === 'terminal' && (
                           <div className="space-y-1.5 text-muted-foreground text-[11px]">
-                            <div className="text-foreground">$ pnpm test</div>
-                            <div className="text-slate-400">Running Vitest across 7 packages...</div>
-                            <div className="text-emerald-400">✓ apps/web (35 tests passed)</div>
-                            <div className="text-emerald-400">✓ packages/shared (38 tests passed)</div>
-                            <div className="text-emerald-400">✓ apps/server (58 tests passed)</div>
+                            <div className="text-foreground">$ npx tsx src/server.ts</div>
+                            <div className="text-slate-400">Starting sandbox container...</div>
+                            <div className="text-emerald-400">✓ Cluster node ready on :4000</div>
+                            <div className="text-emerald-400">✓ Syncing branch state across 2 peers</div>
                             <div className="text-primary font-semibold">
-                              ✓ 100% test pass rate (0 failures)
+                              Process exited with code 0 (412ms)
                             </div>
                           </div>
                         )}
@@ -1003,9 +921,9 @@ export function LandingPage() {
                               <span className="text-primary">main (Active)</span>
                             </div>
                             <div className="space-y-1 text-muted-foreground text-[11px]">
-                              <div>&bull; Commit: feat(day-13): e2e playwright &amp; load tests</div>
-                              <div>&bull; Commit: feat(day-12): multi-stage docker packaging</div>
-                              <div>&bull; Commit: feat(day-10): dual-token auth rotation</div>
+                              <div>&bull; Snapshot: Add WebSocket reconnect backoff</div>
+                              <div>&bull; Snapshot: Implement branch file locks</div>
+                              <div>&bull; Snapshot: Initial workspace setup</div>
                             </div>
                             <div className="text-emerald-400 text-[10px]">
                               ✓ Instant rollback checkpoint available
@@ -1030,16 +948,11 @@ export function LandingPage() {
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                <Shield className="h-3.5 w-3.5" />
-                <span>Defense-in-Depth Posture</span>
-              </div>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Engineered for Security, Isolation & Scale
+              <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                Security, Isolation &amp; Scale
               </h2>
               <p className="mt-3 text-sm text-muted-foreground sm:text-base leading-relaxed">
-                Devnolith is architected with strict sandboxing and zero-trust verification across
-                all network boundaries.
+                Sandboxed execution and strict boundary verification across network and container layers.
               </p>
             </div>
 
@@ -1081,16 +994,8 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Architecture Invariant Callout */}
-            <div className="mt-8 glass-control rounded-2xl p-5 border border-border/70 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="space-y-1 text-center sm:text-left">
-                <div className="text-sm font-semibold text-foreground">
-                  Want to inspect the deep architectural blueprint?
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  Review the complete dependency stack, architectural pillars, and verified engineering handbooks.
-                </div>
-              </div>
+            {/* Architecture Link Callout */}
+            <div className="mt-8 flex justify-center">
               <Link
                 to="/roadmap#principles"
                 className="glass-control inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors shrink-0"
@@ -1283,15 +1188,9 @@ export function LandingPage() {
         <section id="faq" className="py-20 md:py-28 border-t border-border/60 scroll-mt-16">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto">
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                <span>Frequently Asked Questions</span>
-              </div>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 Got Questions? We Have Answers.
               </h2>
-              <p className="mt-3 text-sm text-muted-foreground sm:text-base leading-relaxed">
-                Accurate, technical explanations of how Devnolith operates under the hood.
-              </p>
             </div>
 
             <div className="mt-12 space-y-3">
@@ -1334,12 +1233,7 @@ export function LandingPage() {
         {/* ================================================================== */}
         <section className="relative overflow-hidden border-t border-border/60 bg-gradient-to-b from-transparent to-foreground/[0.03] py-20 md:py-28">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
-            <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Get Started in Seconds</span>
-            </div>
-
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+            <h2 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl md:text-5xl">
               Your next project deserves a better workspace.
             </h2>
 
@@ -1375,12 +1269,8 @@ export function LandingPage() {
             <div className="col-span-2 space-y-3">
               <BrandLogo size="md" />
               <p className="max-w-xs text-xs text-muted-foreground leading-relaxed">
-                The open collaborative cloud development environment engineered for developers,
-                teams, and learners.
+                Collaborative cloud development environment for teams and learners.
               </p>
-              <div className="font-mono text-[10px] text-muted-foreground/80">
-                Built with React, Node.js, Docker, Monaco, and Yjs CRDTs.
-              </div>
             </div>
 
             {/* Col 2: Product */}
@@ -1483,11 +1373,7 @@ export function LandingPage() {
 
           <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border/50 pt-8 sm:flex-row font-mono text-[11px]">
             <div>
-              &copy; {new Date().getFullYear()} Devnolith. All rights reserved. Open engineering preview.
-            </div>
-            <div className="flex items-center gap-4 text-muted-foreground">
-              <span>Status: All Systems Operational</span>
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              &copy; {new Date().getFullYear()} Devnolith. All rights reserved.
             </div>
           </div>
         </div>

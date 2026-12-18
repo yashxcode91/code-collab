@@ -58,24 +58,6 @@ test.describe('Public Marketing Website / Landing Page (E2E)', () => {
     await expect(page.locator('text=Docker Terminal').first()).toBeVisible();
   });
 
-  test('displays production technology strip with all 9 core packages', async ({ page }) => {
-    const techStripText = [
-      'React 18',
-      'TypeScript 5',
-      'Node.js 20',
-      'PostgreSQL 16',
-      'Redis 7',
-      'Docker Engine',
-      'Monaco Editor',
-      'Yjs CRDTs',
-      'Prisma ORM',
-    ];
-
-    for (const tech of techStripText) {
-      await expect(page.locator(`text=${tech}`).first()).toBeVisible();
-    }
-  });
-
   test('renders all 8 core capabilities in the Feature Showcase', async ({ page }) => {
     const featureHeadings = [
       'Collaborative Cloud IDE',

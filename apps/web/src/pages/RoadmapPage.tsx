@@ -3,15 +3,12 @@ import {
   ArrowLeft,
   ArrowRight,
   Brain,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Code2,
   Cpu,
   Layers,
-  MessageSquare,
   Network,
-  Rocket,
   Search,
   Server,
   Shield,
@@ -41,8 +38,7 @@ export type FeatureStatus =
   | 'Completed'
   | 'In Progress'
   | 'Planned'
-  | 'Exploring'
-  | 'Temporarily Disabled';
+  | 'Exploring';
 
 export type RoadmapCategory = 'now' | 'next' | 'future';
 
@@ -55,8 +51,6 @@ interface RoadmapItem {
   summary: string;
   details: string[];
   techPills: string[];
-  deferredNote?: string;
-  verifiedStatus?: string;
 }
 
 interface TechCategory {
@@ -89,7 +83,6 @@ const ROADMAP_ITEMS: RoadmapItem[] = [
       'Automated pre-flight verification scripts covering TypeScript strictness and test suites',
     ],
     techPills: ['Docker', 'Nginx', 'Node.js 20', 'Alpine Linux', 'Docker Compose'],
-    verifiedStatus: 'Verified Day 12 Milestones (Dockerfiles & Compose Ready)',
   },
   {
     id: 'security-hardening',
@@ -106,7 +99,6 @@ const ROADMAP_ITEMS: RoadmapItem[] = [
       'Zod request validation schema enforcement at all HTTP API boundaries',
     ],
     techPills: ['JWT', 'Bcrypt', 'Helmet', 'Zod', 'Seccomp'],
-    verifiedStatus: 'Verified in Authentication and Docker modules',
   },
   {
     id: 'perf-optimization',
@@ -123,7 +115,6 @@ const ROADMAP_ITEMS: RoadmapItem[] = [
       'Yjs document updates batched over WebSockets without blocking Monaco UI thread',
     ],
     techPills: ['Nginx', 'HTTP/1.1 Keepalive', 'TanStack Query', 'Yjs CRDT'],
-    verifiedStatus: 'Verified Day 12 Production Gateway',
   },
   {
     id: 'monitoring-observability',
@@ -140,7 +131,6 @@ const ROADMAP_ITEMS: RoadmapItem[] = [
       'Structured JSON logging with request correlation IDs across services',
     ],
     techPills: ['BullMQ Telemetry', 'PostgreSQL', 'Redis', 'Winston/Morgan'],
-    verifiedStatus: 'In Active Deployment',
   },
   {
     id: 'backup-dr',
@@ -156,81 +146,68 @@ const ROADMAP_ITEMS: RoadmapItem[] = [
       'Workspace branch version snapshots enabling instant rollbacks to clean states',
     ],
     techPills: ['PostgreSQL pg_dump', 'Redis AOF', 'Docker Volumes'],
-    verifiedStatus: 'In Active Deployment',
   },
 
-  // NEXT: Planned Features (Including Deferred Items)
+  // NEXT: Planned Features
   {
     id: 'ai-vector-search',
-    title: 'AI Semantic Vector Search Reactivation',
+    title: 'AI Semantic Vector Search',
     category: 'next',
     categoryLabel: 'Next — Planned Features',
-    status: 'Temporarily Disabled',
+    status: 'Planned',
     summary:
-      'High-dimensional pgvector cosine similarity search across branch codebases. Backend is 100% complete and intact; UI temporarily defaults to <5ms direct search.',
+      'High-dimensional pgvector cosine similarity search across branch codebases, paired with deterministic exact-match code search.',
     details: [
-      'Backend pgvector embeddings, AST chunking, and similarity ranking fully operational in server',
-      'Temporarily prioritized offline deterministic text search (<5ms) for live stability',
-      'Next step: Add segmented control toggle [ Exact Code Search | AI Semantic Search ✨ ] in modal',
+      'Backend pgvector embeddings, AST chunking, and cosine similarity ranking',
+      'Fast deterministic exact-match search (<5ms) active in workspace search',
+      'Planned UI toggle between exact text search and semantic vector search',
     ],
     techPills: ['pgvector', 'Google Gemini Embeddings', 'AST Chunker', 'PostgreSQL'],
-    deferredNote:
-      'Backend 100% intact (apps/server/src/modules/ai/codebaseIndex.service.ts). Preserved in production database.',
-    verifiedStatus: 'Deferred engineering item (docs/DEFERRED_TASKS.md)',
   },
   {
     id: 'agent-workstation',
-    title: 'Autonomous Agent Workstation Reactivation',
+    title: 'Autonomous Agent Workstation',
     category: 'next',
     categoryLabel: 'Next — Planned Features',
-    status: 'Temporarily Disabled',
+    status: 'Planned',
     summary:
-      'Plan-and-solve agent that reads files, executes terminal tests, and creates multi-file staged diffs. Backend is 100% intact; UI currently displays maintenance banner.',
+      'Plan-and-solve agent that reads files, executes terminal tests, and stages multi-file diffs for human review before commit.',
     details: [
-      'Multi-file diff generator, Gemini agent loop, and tool registry fully functional in backend',
-      'Temporarily disabled in StudioAgentDrawer.tsx to streamline live demo flows',
-      'Next step: Re-enable goal textarea and execution button with automated Vitest coverage',
+      'Multi-file diff generator, Gemini agent loop, and workspace tool registry',
+      'Human-in-the-loop staging workflow with conflict detection and branch ACL checks',
+      'Planned UI controls for autonomous goal execution and live step diffs',
     ],
     techPills: ['Gemini 1.5 Pro', 'Autonomous Loop', 'Unified Diff', 'Optimistic Concurrency'],
-    deferredNote:
-      'Backend 100% intact (apps/server/src/modules/ai/agent.service.ts). Staged diff modal fully tested.',
-    verifiedStatus: 'Deferred engineering item (docs/DEFERRED_TASKS.md)',
   },
   {
     id: 'ai-multithread-history',
     title: 'Multi-Thread AI Conversation Switcher',
     category: 'next',
     categoryLabel: 'Next — Planned Features',
-    status: 'Temporarily Disabled',
+    status: 'Planned',
     summary:
-      'Persistent multi-thread AI conversation history. Database models and REST APIs are 100% complete; UI streamlined to single session to eliminate dropdown race conditions.',
+      'Persistent multi-thread AI conversation history backed by Prisma models and REST APIs.',
     details: [
-      'Prisma schema models (AiConversation, AiMessage) and full CRUD endpoints live in production',
-      'Temporarily converted to single-session workflow in StudioAiDrawer.tsx to eliminate dropdown UI glitches',
-      'Next step: Implement a dedicated conversation history popover with explicit draft state machine',
+      'PostgreSQL schema models (AiConversation, AiMessage) and CRUD endpoints',
+      'Single-session workspace thread active by default in the AI drawer',
+      'Planned thread switcher popover for browsing and resuming prior sessions',
     ],
     techPills: ['Prisma ORM', 'PostgreSQL', 'React Query', 'State Machine'],
-    deferredNote:
-      'Backend endpoints live (/api/v1/projects/:id/branches/:id/ai/conversations). Fully tested.',
-    verifiedStatus: 'Deferred engineering item (docs/DEFERRED_TASKS.md)',
   },
   {
     id: 'cross-origin-isolation',
     title: 'Cross-Origin Isolation (COOP / COEP) Safeguards',
     category: 'next',
     categoryLabel: 'Next — Planned Features',
-    status: 'Temporarily Disabled',
+    status: 'Planned',
     summary:
-      'Isolated execution security headers for high-resolution SharedArrayBuffer timers. Headers deferred to ensure seamless cross-origin preview iframe embedding.',
+      'Isolated execution security headers (COOP / COEP) for high-resolution SharedArrayBuffer timers alongside cross-origin preview iframe embedding.',
     details: [
       'Evaluation of Cross-Origin-Opener-Policy (same-origin) and Cross-Origin-Embedder-Policy (require-corp)',
-      'Temporarily deferred to allow sandbox web preview iframes to embed external HTTP/HTTPS assets without strict corp blocking',
-      'Next step: Implement credentialless COEP or dedicated subdomain isolation for iframe sandboxes',
+      'Seamless sandbox web preview iframe embedding for external HTTP/HTTPS assets',
+      'Credentialless COEP and dedicated subdomain isolation for iframe sandboxes',
     ],
     techPills: ['COOP', 'COEP', 'SharedArrayBuffer', 'Nginx Security Headers', 'Iframe Sandboxing'],
-    deferredNote:
-      'Deferred architectural item (docs/day-09/CodeCollab_Day_09_Complete_Technical_Guide.md). Subdomain isolation planned for post-demo phase.',
-    verifiedStatus: 'Deferred security architecture item',
   },
   {
     id: 'ai-code-review',
@@ -860,21 +837,7 @@ export function RoadmapPage() {
             aria-hidden="true"
           />
 
-          <div className="relative z-10 max-w-3xl space-y-6 sm:space-y-7">
-            {/* Architectural Status Pills */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="glass-control inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-xs font-medium text-foreground">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                </span>
-                Devnolith Engine v1.0.0
-              </span>
-              <span className="glass-control rounded-full px-3.5 py-1.5 font-mono text-xs text-primary">
-                Production-Ready
-              </span>
-            </div>
-
+          <div className="relative z-10 max-w-3xl space-y-5">
             {/* Required Hero Heading & Description */}
             <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
               The Future of Collaborative Development
@@ -891,15 +854,11 @@ export function RoadmapPage() {
         <section id="roadmap" className="space-y-6 scroll-mt-20">
           <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
             <div>
-              <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                <Rocket className="h-3.5 w-3.5" />
-                <span>Section A · Product Roadmap</span>
-              </div>
-              <h2 className="mt-1 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                Engineering Horizons & Milestones
+              <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                Product Roadmap
               </h2>
               <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-                Track production readiness, active feature iterations, and long-term research initiatives.
+                Upcoming features, active work, and long-term plans.
               </p>
             </div>
 
@@ -982,11 +941,8 @@ export function RoadmapPage() {
               ))}
             </div>
 
-            {/* Scroll Indicator & Progress Bar */}
-            <div className="mt-2.5 flex items-center justify-between text-[11px] text-muted-foreground px-1">
-              <span className="font-mono text-[10px]">
-                Scroll wheel / drag horizontally · {filteredRoadmapItems.length} initiatives
-              </span>
+            {/* Scroll Progress Bar */}
+            <div className="mt-2.5 flex items-center justify-end text-[11px] text-muted-foreground px-1">
               <div className="flex items-center gap-2">
                 <div className="h-1 w-24 sm:w-36 rounded-full bg-foreground/[0.08] overflow-hidden">
                   <div
@@ -1015,15 +971,11 @@ export function RoadmapPage() {
         {/* ================================================================== */}
         <section id="tech-stack" className="space-y-6 scroll-mt-20">
           <div>
-            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-              <Cpu className="h-3.5 w-3.5" />
-              <span>Section B · Technology Stack</span>
-            </div>
-            <h2 className="mt-1 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               Production Stack & Libraries
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-              Accurately cataloged framework dependencies, database engines, and runtime systems powering Devnolith.
+              Core frameworks, databases, and runtimes used by Devnolith.
             </p>
           </div>
 
@@ -1068,15 +1020,11 @@ export function RoadmapPage() {
         {/* ================================================================== */}
         <section id="principles" className="space-y-6 scroll-mt-20">
           <div>
-            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-              <Shield className="h-3.5 w-3.5" />
-              <span>Section C · Engineering Principles</span>
-            </div>
-            <h2 className="mt-1 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               Core Architectural Pillars
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-              The foundational design choices and non-negotiable guarantees governing every line of Devnolith code.
+              Design choices and isolation guarantees across the platform.
             </p>
           </div>
 
@@ -1114,30 +1062,13 @@ export function RoadmapPage() {
         {/* SECTION D — COMMUNITY FEEDBACK & FEATURE VOTING */}
         {/* ================================================================== */}
         <section id="feedback" className="space-y-6 scroll-mt-20">
-          <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
-            <div>
-              <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                <MessageSquare className="h-3.5 w-3.5" />
-                <span>Section D · Community Feedback</span>
-              </div>
-              <h2 className="mt-1 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                Community Feature Voting & Proposals
-              </h2>
-              <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-                Vote on upcoming capabilities or propose custom workflow tooling to guide development priority.
-              </p>
-            </div>
-
-            {/* Live Voting Status Badge */}
-            <div className="glass-control inline-flex items-center gap-2 rounded-xl px-2.5 py-1 text-xs text-foreground">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              <span className="font-mono text-[10px] text-muted-foreground">
-                Live Community Engine · Backed by Node & Express
-              </span>
-            </div>
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              Community Feature Voting & Proposals
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+              Vote on upcoming capabilities or suggest new tools.
+            </p>
           </div>
 
           {/* Voting Grid */}
@@ -1221,18 +1152,13 @@ export function RoadmapPage() {
 
           {/* Feature Suggestion Form */}
           <div className="glass-mirror rounded-2xl p-5 sm:p-6 space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm sm:text-base font-semibold text-foreground">
-                  Propose a Feature or Improvement
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  Submit a new capability directly to the Devnolith engineering backlog.
-                </p>
-              </div>
-              <span className="font-mono text-[10px] text-muted-foreground">
-                Sent directly to backend
-              </span>
+            <div>
+              <h3 className="text-sm sm:text-base font-semibold text-foreground">
+                Propose a Feature or Improvement
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Suggest a capability for future releases.
+              </p>
             </div>
 
             <form onSubmit={handleSuggestSubmit} className="space-y-3.5">
@@ -1302,12 +1228,10 @@ export function RoadmapPage() {
               <div className="flex items-center justify-between">
                 {suggestSubmitted ? (
                   <span className="font-mono text-xs font-semibold text-primary">
-                    ✓ Proposal submitted to the engineering team!
+                    ✓ Proposal submitted!
                   </span>
                 ) : (
-                  <span className="text-[11px] text-muted-foreground">
-                    Submissions are sent directly to the backend engineering team for review.
-                  </span>
+                  <span />
                 )}
                 <button
                   type="submit"
@@ -1325,29 +1249,6 @@ export function RoadmapPage() {
             </form>
           </div>
         </section>
-
-        {/* ================================================================== */}
-        {/* FOOTER CALLOUT */}
-        {/* ================================================================== */}
-        <footer className="glass-mirror flex flex-col items-center justify-between gap-4 rounded-2xl p-4 sm:p-5 text-center sm:flex-row sm:text-left">
-          <div className="space-y-0.5">
-            <div className="font-semibold text-foreground text-sm">
-              Ready to collaborate in real-time?
-            </div>
-            <div className="text-xs text-muted-foreground">
-              Return to your Studio workspace to write, review, and test code live.
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              to="/"
-              className="btn-studio-primary inline-flex h-10 items-center justify-center gap-2 rounded-xl px-5 text-xs font-semibold transition-all shadow-sm"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Back to Studio</span>
-            </Link>
-          </div>
-        </footer>
       </main>
     </div>
   );
@@ -1390,8 +1291,8 @@ function RoadmapCard({ item }: { item: RoadmapItem }) {
         </ul>
       </div>
 
-      {/* Bottom: Tech Pills & Verification Tag */}
-      <div className="space-y-2 pt-2 border-t border-border/50 shrink-0">
+      {/* Bottom: Tech Pills */}
+      <div className="pt-2 border-t border-border/50 shrink-0">
         <div className="flex flex-wrap gap-1">
           {item.techPills.slice(0, 4).map((pill) => (
             <span
@@ -1402,12 +1303,6 @@ function RoadmapCard({ item }: { item: RoadmapItem }) {
             </span>
           ))}
         </div>
-        {item.verifiedStatus && (
-          <div className="font-mono text-[10px] text-primary flex items-center gap-1 truncate" title={item.verifiedStatus}>
-            <CheckCircle2 className="h-3 w-3 shrink-0" />
-            <span className="truncate">{item.verifiedStatus}</span>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -1441,13 +1336,6 @@ function StatusBadge({ status }: { status: FeatureStatus }) {
         <span className="glass-control inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium text-purple-400">
           <span className="h-1.5 w-1.5 rounded-full bg-purple-400" />
           Exploring
-        </span>
-      );
-    case 'Temporarily Disabled':
-      return (
-        <span className="glass-control inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium text-rose-400">
-          <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
-          Deferred
         </span>
       );
   }

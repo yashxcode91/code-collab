@@ -7,16 +7,14 @@ import {
 } from 'motion/react';
 import {
   ArrowRight,
-  Database,
   FolderGit2,
   GitBranch,
   Plus,
-  Radio,
   Sparkles,
   Users,
   X,
 } from 'lucide-react';
-import type { HealthCheckResponse, Project } from '@codecollab/shared';
+import type { Project } from '@codecollab/shared';
 import type { NavSectionId } from '@/components/studio-ui/GooeyNavbar';
 
 export interface TemplatePreset {
@@ -51,7 +49,6 @@ interface GlassySidebarProps {
   open: boolean;
   onClose: () => void;
   projects: Project[];
-  health: HealthCheckResponse | undefined;
   activeTab: NavSectionId;
   onSelectTab: (tab: NavSectionId) => void;
   onOpenProject: (projectId: string) => void;
@@ -67,7 +64,6 @@ export function GlassySidebar({
   open,
   onClose,
   projects,
-  health,
   activeTab,
   onSelectTab,
   onOpenProject,
@@ -125,14 +121,9 @@ export function GlassySidebar({
             <div className="relative z-10 space-y-6">
               {/* Drawer Header */}
               <div className="flex items-center justify-between">
-                <div>
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                    Navigator
-                  </span>
-                  <h2 className="text-sm font-semibold text-foreground">
-                    Studio Index
-                  </h2>
-                </div>
+                <h2 className="text-sm font-semibold text-foreground">
+                  Studio Index
+                </h2>
                 <button
                   type="button"
                   onClick={onClose}
@@ -163,7 +154,7 @@ export function GlassySidebar({
                   }}
                 />
                 <SidebarDashLink
-                  label="Activity & Telemetry"
+                  label="Activity"
                   active={activeTab === 'activity'}
                   onClick={() => {
                     onSelectTab('activity');
@@ -173,7 +164,6 @@ export function GlassySidebar({
                 <SidebarDashLink
                   label="Roadmap & Architecture"
                   active={activeTab === 'roadmap'}
-                  badge="v0.12"
                   onClick={() => {
                     onSelectTab('roadmap');
                     onClose();
@@ -273,43 +263,6 @@ export function GlassySidebar({
                     </button>
                   ))}
                 </div>
-              </div>
-            </div>
-
-            {/* Bottom Monochrome Infrastructure Telemetry */}
-            <div className="relative z-10 mt-6 space-y-2 border-t border-border/60 pt-4">
-              <span className="block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                Runtime Stack
-              </span>
-              <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
-                <span className="glass-control inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-foreground">
-                  <Database
-                    className="h-3 w-3 text-foreground/80"
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">Postgres</span>
-                  <span
-                    className={`ml-auto h-1.5 w-1.5 rounded-full ${
-                      health?.services.database
-                        ? 'bg-foreground shadow-[0_0_6px_rgba(255,255,255,0.65)] dark:bg-white'
-                        : 'bg-muted-foreground/45'
-                    }`}
-                  />
-                </span>
-                <span className="glass-control inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-foreground">
-                  <Radio
-                    className="h-3 w-3 text-foreground/80"
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">Redis</span>
-                  <span
-                    className={`ml-auto h-1.5 w-1.5 rounded-full ${
-                      health?.services.redis
-                        ? 'bg-foreground shadow-[0_0_6px_rgba(255,255,255,0.65)] dark:bg-white'
-                        : 'bg-muted-foreground/45'
-                    }`}
-                  />
-                </span>
               </div>
             </div>
           </motion.aside>

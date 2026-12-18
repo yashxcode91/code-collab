@@ -64,25 +64,27 @@ describe('StudioAgentDrawer Component', () => {
     );
   }
 
-  it('renders temporarily discontinued notice with developer announcement and status label', () => {
+  it('renders paused workstation notice and status label', () => {
     renderDrawer();
 
     // 1. Branding preserved
     expect(screen.getByText('Agent Workstation')).toBeDefined();
     expect(screen.getByText('gemini-1.5-pro')).toBeDefined();
 
-    // 2. Status label
-    const statusLabels = screen.getAllByText('TEMPORARILY DISABLED');
-    expect(statusLabels.length).toBeGreaterThan(0);
+    // 2. Status labels
+    expect(screen.getByText('Workstation Notice')).toBeDefined();
+    expect(screen.getByText('PAUSED')).toBeDefined();
 
-    // 3. Exact announcement text
+    // 3. Announcement text
     expect(
       screen.getByText(
-        'Due to unexpected financial difficulties faced by our developer Yash, this feature has been temporarily discontinued.'
+        'Autonomous multi-file agent runs are currently paused in this hosted preview while inline chat assistance remains active.'
       )
     ).toBeDefined();
-    expect(screen.getByText("Apparently, AI doesn't run on motivation.")).toBeDefined();
-    expect(screen.getByText('Premium access coming soon.')).toBeDefined();
+    expect(
+      screen.getByText('Use the AI drawer for context-aware code explanation, refactoring, and debugging.')
+    ).toBeDefined();
+    expect(screen.getByText('Scheduled for upcoming release.')).toBeDefined();
 
     // 4. Input form and Plan & Execute button disabled / not present
     expect(screen.queryByPlaceholderText(/Implement input validation/i)).toBeNull();

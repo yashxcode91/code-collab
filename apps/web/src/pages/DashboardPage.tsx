@@ -5,7 +5,6 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import {
-  Activity,
   ArrowRight,
   ArrowUpRight,
   Bot,
@@ -658,7 +657,6 @@ export function DashboardPage() {
   ];
 
   const isSyncing = projectsQuery.isFetching || healthQuery.isFetching;
-  const apiHealthy = healthQuery.data?.status === 'ok';
 
   return (
     <div className="relative min-h-dvh bg-background text-foreground">
@@ -682,7 +680,6 @@ export function DashboardPage() {
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         projects={projects}
-        health={healthQuery.data}
         activeTab={activeTab}
         onSelectTab={handleSelectSection}
         onOpenProject={(projectId) => navigate(`/studio/${projectId}`)}
@@ -710,32 +707,12 @@ export function DashboardPage() {
             {/* Hero Intro Copy + Monochrome Crystal Health Beacon */}
             <div className="space-y-5 lg:col-span-7">
               <div className="flex flex-wrap items-center gap-2.5">
-                {/* Monochrome crystal capsule replacing common green status badges */}
-                <span className="glass-control inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-xs font-medium text-foreground">
-                  <span className="relative flex h-2 w-2">
-                    <span
-                      className={`absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                        apiHealthy
-                          ? 'animate-ping bg-foreground dark:bg-white'
-                          : 'bg-primary'
-                      }`}
-                    />
-                    <span
-                      className={`relative inline-flex h-2 w-2 rounded-full ${
-                        apiHealthy
-                          ? 'bg-foreground shadow-[0_0_8px_rgba(255,255,255,0.75)] dark:bg-white'
-                          : 'bg-primary'
-                      }`}
-                    />
+                {healthQuery.isError && (
+                  <span className="glass-control inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 font-mono text-xs font-medium text-primary">
+                    <span className="h-2 w-2 rounded-full bg-primary" />
+                    <span>Connection degraded</span>
                   </span>
-                  <span>
-                    {healthQuery.isLoading && !healthQuery.data
-                      ? 'Checking API · Postgres & Redis'
-                      : apiHealthy
-                        ? 'API OK · Postgres & Redis'
-                        : 'Telemetry Degraded · Check Services'}
-                  </span>
-                </span>
+                )}
 
                 <span className="font-mono text-xs text-muted-foreground">
                   @{user?.username} · {user?.role ?? 'member'}
@@ -777,15 +754,12 @@ export function DashboardPage() {
               </div>
             </div>
 
-            {/* Right: Frosted Glass Studio Snapshot Telemetry Card */}
+            {/* Right: Workspace Overview Card */}
             <div className="lg:col-span-5">
               <div className="glass-surface rounded-3xl p-6">
                 <div className="flex items-center justify-between border-b border-border/60 pb-3.5">
                   <span className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Studio Snapshot
-                  </span>
-                  <span className="font-mono text-xs font-medium text-muted-foreground">
-                    {healthQuery.data?.uptime ?? 0}s uptime
+                    Overview
                   </span>
                 </div>
 
@@ -812,14 +786,14 @@ export function DashboardPage() {
                         className="h-4 w-4 text-muted-foreground"
                         aria-hidden="true"
                       />
-                      Active Topology
+                      Branches
                     </span>
                     <p className="mt-2 text-3xl font-bold tracking-tight text-foreground">
                       {stats.totalBranches}
                     </p>
                     <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
                       <Users className="h-3 w-3" aria-hidden="true" />
-                      {stats.totalMembers} collaborator seats
+                      {stats.totalMembers} collaborators
                     </span>
                   </div>
                 </div>
@@ -874,9 +848,9 @@ export function DashboardPage() {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  Repositories · File Structure
-                </span>
+                <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                  Your Workspaces
+                </h2>
                 {filteredProjects.length > 0 && (
                   <span className="glass-control rounded-full px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
                     {Math.min(activeWorkspaceIndex + 1, filteredProjects.length)} /{' '}
@@ -884,9 +858,6 @@ export function DashboardPage() {
                   </span>
                 )}
               </div>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                Your Workspaces
-              </h2>
             </div>
 
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -1070,10 +1041,7 @@ export function DashboardPage() {
           className="scroll-mt-24 space-y-5"
         >
           <div>
-            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Starter Blueprints
-            </span>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Quick-Launch Environments
             </h2>
           </div>
@@ -1100,17 +1068,16 @@ export function DashboardPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                        <Activity className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Cadence</span>
-                      </span>
+                      <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                        Workspace &amp; Commit Rhythm
+                      </h2>
                       {isResolvingAutoGithub ? (
                         <span className="glass-control rounded-full px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
                           Syncing GitHub…
                         </span>
                       ) : liveGithubAccount ? (
                         <span className="glass-control rounded-full px-2.5 py-0.5 font-mono text-xs text-foreground">
-                          GitHub · @{liveGithubAccount}
+                          @{liveGithubAccount}
                         </span>
                       ) : preferStudioSeed && autoGithubHandle ? (
                         <button
@@ -1118,17 +1085,10 @@ export function DashboardPage() {
                           onClick={() => setPreferStudioSeed(false)}
                           className="glass-control rounded-full px-2.5 py-0.5 font-mono text-xs text-muted-foreground hover:border-primary/45 hover:text-primary"
                         >
-                          Studio · Sync @{autoGithubHandle}
+                          Sync @{autoGithubHandle}
                         </button>
-                      ) : (
-                        <span className="glass-control rounded-full px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
-                          Studio
-                        </span>
-                      )}
+                      ) : null}
                     </div>
-                    <h2 className="mt-1 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                      Workspace & Commit Rhythm
-                    </h2>
                   </div>
 
                   {/* GitHub account connector — pre-linked automatically for GitHub OAuth sign-ins */}
@@ -1274,21 +1234,16 @@ export function DashboardPage() {
             </div>
           </div>
 
-          {/* Right: Language Mix & Recent Rooms Panel (live from PostgreSQL, zero duplicate telemetry) */}
+          {/* Right: Language Mix & Recent Rooms Panel */}
           <div className="glass-surface flex flex-col justify-between rounded-3xl p-6 lg:col-span-5">
             <div>
               <div className="flex items-center justify-between gap-2">
-                <div>
-                  <span className="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                    Stack &amp; Pulse
-                  </span>
-                  <h2 className="mt-1 text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                    Language Mix &amp; Recent
-                  </h2>
-                </div>
+                <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                  Language Mix &amp; Recent
+                </h2>
                 <span className="glass-control rounded-full px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
                   {stackInsights.languages.length}{' '}
-                  {stackInsights.languages.length === 1 ? 'runtime' : 'runtimes'}
+                  {stackInsights.languages.length === 1 ? 'language' : 'languages'}
                 </span>
               </div>
 

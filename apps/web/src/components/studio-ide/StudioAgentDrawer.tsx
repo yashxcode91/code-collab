@@ -187,40 +187,39 @@ export function StudioAgentDrawer({
           </div>
         )}
 
-        {/* Temporarily Discontinued Announcement Card OR Interactive Prompt Form */}
+        {/* Paused Announcement Card OR Interactive Prompt Form */}
         {IS_AGENT_WORKSTATION_DISCONTINUED ? (
           <div
             data-testid="agent-discontinued-notice"
             className="relative overflow-hidden rounded-2xl border border-amber-500/25 bg-gradient-to-b from-amber-500/10 via-card/60 to-background/90 p-4 backdrop-blur-md shadow-xl transition-all"
           >
-            {/* Maintenance Header */}
+            {/* Status Header */}
             <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-border/40">
               <div className="flex items-center gap-2 min-w-0">
                 <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-500 dark:text-amber-400">
                   <Construction className="h-3.5 w-3.5" />
                 </div>
                 <span className="text-[11px] font-mono uppercase tracking-wider font-semibold text-amber-500 dark:text-amber-400 whitespace-nowrap">
-                  Dev Notice
+                  Workstation Notice
                 </span>
               </div>
               <span className="inline-flex items-center shrink-0 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[9px] font-mono font-bold tracking-tight text-amber-500 dark:text-amber-400 whitespace-nowrap">
-                TEMPORARILY DISABLED
+                PAUSED
               </span>
             </div>
 
-            {/* Exact Announcement Text (Tasteful developer sarcasm & Solar Tangerine highlight) */}
             <div className="space-y-3 text-xs leading-relaxed">
               <p className="font-medium text-slate-800 dark:text-zinc-200">
-                Due to unexpected financial difficulties faced by our developer Yash, this feature has been temporarily discontinued.
+                Autonomous multi-file agent runs are currently paused in this hosted preview while inline chat assistance remains active.
               </p>
 
-              <div className="rounded-lg border-l-2 border-amber-500/50 bg-amber-500/10 dark:bg-muted/40 px-3 py-2 font-mono text-[11px] italic text-slate-700 dark:text-zinc-300 leading-normal">
-                Apparently, AI doesn't run on motivation.
+              <div className="rounded-lg border-l-2 border-amber-500/50 bg-amber-500/10 dark:bg-muted/40 px-3 py-2 font-mono text-[11px] text-slate-700 dark:text-zinc-300 leading-normal">
+                Use the AI drawer for context-aware code explanation, refactoring, and debugging.
               </div>
 
               <div className="pt-0.5 flex items-center gap-1.5 font-mono text-xs font-semibold text-orange-600 dark:text-primary">
                 <Sparkles className="h-3.5 w-3.5 text-orange-600 dark:text-primary shrink-0 animate-pulse" />
-                <span className="tracking-wide">Premium access coming soon.</span>
+                <span className="tracking-wide">Scheduled for upcoming release.</span>
               </div>
             </div>
           </div>

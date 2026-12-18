@@ -1389,7 +1389,7 @@ export function StudioInspectorDrawer({
                             Same-Line Guard
                           </span>
                           <span className="block font-mono text-[10px] text-muted-foreground">
-                            Day-4 CRDT line exclusion
+                            CRDT collaborative line lock
                           </span>
                         </div>
                       </div>

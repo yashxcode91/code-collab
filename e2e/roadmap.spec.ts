@@ -224,16 +224,14 @@ test.describe('Roadmap & Architecture Portal (E2E)', () => {
     await submitBtn.click();
 
     // Verify success feedback confirmation
-    const successMsg = page.locator(
-      'text=Proposal submitted to the engineering team!',
-    );
+    const successMsg = page.locator('text=Proposal submitted!');
     await expect(successMsg).toBeVisible({ timeout: 6000 });
   });
 
-  test('navigates back to studio from footer CTA', async ({ page }) => {
-    // Scroll to the footer callout
-    const backToStudioBtn = page.getByRole('link', { name: /Back to Studio/i });
-    await backToStudioBtn.scrollIntoViewIfNeeded();
+  test('navigates back to studio from top navigation bar', async ({ page }) => {
+    const backToStudioBtn = page
+      .locator('header')
+      .getByRole('link', { name: 'Studio', exact: true });
     await expect(backToStudioBtn).toBeVisible();
 
     // Click back to studio
