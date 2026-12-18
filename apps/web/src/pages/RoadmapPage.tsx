@@ -1,15 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Brain,
-  ChevronLeft,
-  ChevronRight,
   Code2,
   Cpu,
   Layers,
   Network,
-  Search,
   Server,
   Shield,
   Terminal,
@@ -66,86 +63,79 @@ type CommunityFeature = FeedbackItem;
 // DATA SETS (VERIFIED CODECOLLAB DATA)
 // ============================================================================
 
+const ROADMAP_HORIZONS: Array<{
+  id: RoadmapCategory;
+  label: string;
+  subtitle: string;
+  dotColor: string;
+  accentText: string;
+}> = [
+  {
+    id: 'now',
+    label: 'Now · Ready',
+    subtitle: 'Active in production',
+    dotColor: 'bg-emerald-400',
+    accentText: 'text-emerald-400',
+  },
+  {
+    id: 'next',
+    label: 'Next · Planned',
+    subtitle: 'Queued for upcoming releases',
+    dotColor: 'bg-sky-400',
+    accentText: 'text-sky-400',
+  },
+  {
+    id: 'future',
+    label: 'Future · Exploring',
+    subtitle: 'Long-term platform direction',
+    dotColor: 'bg-purple-400',
+    accentText: 'text-purple-400',
+  },
+];
+
 const ROADMAP_ITEMS: RoadmapItem[] = [
   // NOW: Production Readiness
   {
     id: 'prod-deploy',
-    title: 'Multi-Stage Production Containerization',
+    title: 'Multi-Stage Containerization',
     category: 'now',
-    categoryLabel: 'Now — Production Readiness',
+    categoryLabel: 'Now · Production',
     status: 'Completed',
     summary:
-      'Ultra-lean multi-stage Alpine Dockerfiles for Web (Vite + Nginx <25MB), Server (Node 20 non-root), and Worker runner with automated health probes.',
+      'Lean Alpine containers for web, API server, and isolated execution workers with automated health checks.',
     details: [
-      'Multi-stage Dockerfile.web building static SPA assets served via Nginx Alpine',
-      'Dockerfile.server running under unprivileged node:1000 with Docker Compose health probes',
-      'Dockerfile.worker with Docker CLI integration for isolated sandbox provisioning',
-      'Automated pre-flight verification scripts covering TypeScript strictness and test suites',
+      'Static SPA served behind Nginx reverse proxy',
+      'Non-root Node.js API & worker service mesh',
     ],
-    techPills: ['Docker', 'Nginx', 'Node.js 20', 'Alpine Linux', 'Docker Compose'],
+    techPills: ['Docker', 'Nginx', 'Alpine Linux'],
   },
   {
     id: 'security-hardening',
-    title: 'Security Hardening & Dual-Token Auth',
+    title: 'Auth & Sandbox Security',
     category: 'now',
-    categoryLabel: 'Now — Production Readiness',
+    categoryLabel: 'Now · Production',
     status: 'Completed',
     summary:
-      'JWT Access + Refresh token rotation with cryptographic hashing, Helmet security headers, strict CORS origin controls, and seccomp container isolation.',
+      'Dual-token JWT rotation, strict CORS/CSRF protection, Zod validation, and air-gapped code sandboxes.',
     details: [
-      'Dual-token JWT architecture with auto-refresh rotation to prevent mid-session drops',
-      'Helmet HTTP protection headers and fine-grained CORS domain whitelisting',
-      'Container sandbox execution with network=none and memory/CPU quotas',
-      'Zod request validation schema enforcement at all HTTP API boundaries',
+      'HttpOnly access & refresh cookie rotation',
+      'Zero-network containers with CPU/RAM limits',
     ],
-    techPills: ['JWT', 'Bcrypt', 'Helmet', 'Zod', 'Seccomp'],
+    techPills: ['JWT', 'Helmet', 'Zod'],
   },
   {
     id: 'perf-optimization',
-    title: 'Performance & Latency Optimization',
+    title: 'Edge Caching & CRDT Sync',
     category: 'now',
-    categoryLabel: 'Now — Production Readiness',
+    categoryLabel: 'Now · Production',
     status: 'Completed',
     summary:
-      'Nginx Gzip compression, immutable 1-year Vite static chunk caching, TanStack Query 30s stale times, and sub-25ms CRDT debouncing.',
+      'Gzip compression, immutable asset caching, query deduplication, and low-latency CRDT editing.',
     details: [
-      'Nginx edge configuration with gzip level 6 for SVG, JS, CSS, and JSON payloads',
-      'Cache-Control: public, max-age=31536000, immutable for hashed client assets',
-      'TanStack React Query deduplication with single retry policy for transient blips',
-      'Yjs document updates batched over WebSockets without blocking Monaco UI thread',
+      '1-year immutable cache for fingerprinted assets',
+      'Batched Yjs updates over WebSockets',
     ],
-    techPills: ['Nginx', 'HTTP/1.1 Keepalive', 'TanStack Query', 'Yjs CRDT'],
-  },
-  {
-    id: 'monitoring-observability',
-    title: 'Monitoring, Metrics & Observability',
-    category: 'now',
-    categoryLabel: 'Now — Production Readiness',
-    status: 'In Progress',
-    summary:
-      'Structured telemetry across PostgreSQL, Redis, BullMQ job queues, and WebSocket connection heartbeats with health endpoint telemetry.',
-    details: [
-      'Active /api/health endpoint reporting PostgreSQL, Redis, and memory telemetry',
-      'BullMQ job queue monitoring tracking active, completed, and failed container runs',
-      'Live Studio activity graph recording user event frequencies in PostgreSQL',
-      'Structured JSON logging with request correlation IDs across services',
-    ],
-    techPills: ['BullMQ Telemetry', 'PostgreSQL', 'Redis', 'Winston/Morgan'],
-  },
-  {
-    id: 'backup-dr',
-    title: 'Disaster Recovery & State Persistence',
-    category: 'now',
-    categoryLabel: 'Now — Production Readiness',
-    status: 'In Progress',
-    summary:
-      'Automated PostgreSQL snapshot backups, Redis Append-Only File (AOF) persistence, and workspace branch rollback checkpoints.',
-    details: [
-      'Database snapshot restoration drills for project workspaces and commit trees',
-      'Redis AOF persistence mode configured for zero message-queue loss during restarts',
-      'Workspace branch version snapshots enabling instant rollbacks to clean states',
-    ],
-    techPills: ['PostgreSQL pg_dump', 'Redis AOF', 'Docker Volumes'],
+    techPills: ['Nginx', 'TanStack Query', 'Yjs CRDT'],
   },
 
   // NEXT: Planned Features
@@ -153,299 +143,155 @@ const ROADMAP_ITEMS: RoadmapItem[] = [
     id: 'ai-vector-search',
     title: 'AI Semantic Vector Search',
     category: 'next',
-    categoryLabel: 'Next — Planned Features',
+    categoryLabel: 'Next · Planned',
     status: 'Planned',
     summary:
-      'High-dimensional pgvector cosine similarity search across branch codebases, paired with deterministic exact-match code search.',
+      'pgvector cosine similarity search across branch codebases paired with fast exact-match search.',
     details: [
-      'Backend pgvector embeddings, AST chunking, and cosine similarity ranking',
-      'Fast deterministic exact-match search (<5ms) active in workspace search',
-      'Planned UI toggle between exact text search and semantic vector search',
+      'AST code chunking with vector similarity ranking',
+      'Exact text & semantic search mode toggle',
     ],
-    techPills: ['pgvector', 'Google Gemini Embeddings', 'AST Chunker', 'PostgreSQL'],
+    techPills: ['pgvector', 'Gemini Embeddings', 'PostgreSQL'],
   },
   {
     id: 'agent-workstation',
     title: 'Autonomous Agent Workstation',
     category: 'next',
-    categoryLabel: 'Next — Planned Features',
+    categoryLabel: 'Next · Planned',
     status: 'Planned',
     summary:
-      'Plan-and-solve agent that reads files, executes terminal tests, and stages multi-file diffs for human review before commit.',
+      'Multi-step coding agent that reads files, runs tests, and stages diffs for human review before apply.',
     details: [
-      'Multi-file diff generator, Gemini agent loop, and workspace tool registry',
-      'Human-in-the-loop staging workflow with conflict detection and branch ACL checks',
-      'Planned UI controls for autonomous goal execution and live step diffs',
+      'Staged multi-file diffs with conflict checks',
+      'Branch & per-file ACL enforcement',
     ],
-    techPills: ['Gemini 1.5 Pro', 'Autonomous Loop', 'Unified Diff', 'Optimistic Concurrency'],
-  },
-  {
-    id: 'ai-multithread-history',
-    title: 'Multi-Thread AI Conversation Switcher',
-    category: 'next',
-    categoryLabel: 'Next — Planned Features',
-    status: 'Planned',
-    summary:
-      'Persistent multi-thread AI conversation history backed by Prisma models and REST APIs.',
-    details: [
-      'PostgreSQL schema models (AiConversation, AiMessage) and CRUD endpoints',
-      'Single-session workspace thread active by default in the AI drawer',
-      'Planned thread switcher popover for browsing and resuming prior sessions',
-    ],
-    techPills: ['Prisma ORM', 'PostgreSQL', 'React Query', 'State Machine'],
-  },
-  {
-    id: 'cross-origin-isolation',
-    title: 'Cross-Origin Isolation (COOP / COEP) Safeguards',
-    category: 'next',
-    categoryLabel: 'Next — Planned Features',
-    status: 'Planned',
-    summary:
-      'Isolated execution security headers (COOP / COEP) for high-resolution SharedArrayBuffer timers alongside cross-origin preview iframe embedding.',
-    details: [
-      'Evaluation of Cross-Origin-Opener-Policy (same-origin) and Cross-Origin-Embedder-Policy (require-corp)',
-      'Seamless sandbox web preview iframe embedding for external HTTP/HTTPS assets',
-      'Credentialless COEP and dedicated subdomain isolation for iframe sandboxes',
-    ],
-    techPills: ['COOP', 'COEP', 'SharedArrayBuffer', 'Nginx Security Headers', 'Iframe Sandboxing'],
-  },
-  {
-    id: 'ai-code-review',
-    title: 'Advanced AI Code Review & Security Audits',
-    category: 'next',
-    categoryLabel: 'Next — Planned Features',
-    status: 'Planned',
-    summary:
-      'Context-aware automated PR and branch diff analysis checking for memory leaks, type safety regressions, authorization bypasses, and algorithmic bottlenecks.',
-    details: [
-      'Multi-file AST inspection comparing base branch against active working tree',
-      'Severity-ranked vulnerability reporting (Critical, High, Medium, Info)',
-      'Automated fix recommendations with one-click inline patch application',
-    ],
-    techPills: ['Gemini 2.0', 'AST Parser', 'Unified Diff', 'Security Heuristics'],
+    techPills: ['Gemini 1.5 Pro', 'Unified Diff', 'RBAC'],
   },
   {
     id: 'github-integration',
-    title: 'GitHub Bi-Directional Integration',
+    title: 'GitHub Bi-Directional Sync',
     category: 'next',
-    categoryLabel: 'Next — Planned Features',
+    categoryLabel: 'Next · Planned',
     status: 'Planned',
     summary:
-      'OAuth2 GitHub linking allowing bidirectional repository import, live branch synchronization, pull request creation, and remote commit pushing.',
+      'Clone repositories into Studio workspaces, sync branches, and open pull requests directly.',
     details: [
-      'OAuth2 app integration for repository read/write access',
-      'One-click clone from GitHub repositories directly into isolated Studio workspaces',
-      'Commit and push directly to GitHub branches with GPG signed authorship',
+      'One-click repo import into branch trees',
+      'Push verified commits directly to GitHub',
     ],
-    techPills: ['GitHub REST & GraphQL API', 'OAuth2', 'Git CLI', 'SSH Keys'],
-  },
-  {
-    id: 'workspace-templates',
-    title: 'Custom User Workspace Templates',
-    category: 'next',
-    categoryLabel: 'Next — Planned Features',
-    status: 'Planned',
-    summary:
-      'Allow developers to publish reusable workspace blueprints including pre-configured dependencies, file trees, environment variables, and Docker run configurations.',
-    details: [
-      'Save any active workspace as an organization or public template blueprint',
-      'Parameterizable environment files and container startup scripts',
-      'Starter gallery with community ratings and dependency vulnerability scans',
-    ],
-    techPills: ['Prisma Schema', 'Dockerfiles', 'Package Registry', 'JSON Scaffolds'],
-  },
-  {
-    id: 'team-orgs-rbac',
-    title: 'Team Organizations & Advanced Permissions',
-    category: 'next',
-    categoryLabel: 'Next — Planned Features',
-    status: 'Planned',
-    summary:
-      'Multi-user organizations with granular Role-Based Access Control (Owner, Admin, Member, Guest), audit logging, and domain SSO.',
-    details: [
-      'Organization workspaces with pooled resource quotas and billing',
-      'Granular branch-level write locks and code review gate enforcement',
-      'SAML 2.0 and OIDC Enterprise Single Sign-On (SSO)',
-    ],
-    techPills: ['RBAC', 'SAML 2.0', 'OIDC', 'Audit Logs', 'PostgreSQL'],
+    techPills: ['GitHub API', 'OAuth2', 'Git'],
   },
 
   // FUTURE: Exploring
   {
-    id: 'arena-pvp',
-    title: 'Competitive Coding Arena & PvP Matchmaking',
+    id: 'webcontainers',
+    title: 'In-Browser WebContainers',
     category: 'future',
-    categoryLabel: 'Future — Exploring',
+    categoryLabel: 'Future · Exploring',
     status: 'Exploring',
     summary:
-      'Real-time head-to-head competitive coding battles with Elo matchmaking, automated online judge test validation, and anti-cheat analysis.',
+      'Run Node.js toolchains directly inside browser WebAssembly with container fallback for native binaries.',
     details: [
-      'Synchronized 1v1 battle rooms with dual real-time Monaco editor views',
-      'Sub-millisecond test case evaluation engine with hidden validation suites',
-      'Dynamic Elo rating ladder and matchmaking queue powered by Redis sorted sets',
+      'Instant client-side JS/TS execution',
+      'Server sandbox fallback for C++, Python & Java',
     ],
-    techPills: ['Redis Sorted Sets', 'Seccomp Judge', 'Elo Engine', 'WebSockets'],
-  },
-  {
-    id: 'live-contests',
-    title: 'Live Contests, Tournaments & Global Leaderboards',
-    category: 'future',
-    categoryLabel: 'Future — Exploring',
-    status: 'Exploring',
-    summary:
-      'Scheduled global hackathons and timed algorithmic contests supporting thousands of concurrent competitors with live spectating.',
-    details: [
-      'High-throughput submission queue processing thousands of runs per minute',
-      'Real-time scoreboard recalculations with penalty time logic',
-      'Spectator mode with live syntax-highlighted code broadcast',
-    ],
-    techPills: ['BullMQ Cluster', 'Redis Pub/Sub', 'PostgreSQL', 'WebSockets'],
+    techPills: ['WebAssembly', 'WebContainers', 'Docker'],
   },
   {
     id: 'webrtc-collab',
-    title: 'WebRTC Audio/Video Collaboration',
+    title: 'Voice Huddles & Pairing',
     category: 'future',
-    categoryLabel: 'Future — Exploring',
+    categoryLabel: 'Future · Exploring',
     status: 'Exploring',
     summary:
-      'Low-latency peer-to-peer voice huddles and crystal screen sharing built directly inside the Collaborative Studio.',
+      'Low-latency peer-to-peer voice channels built directly inside collaborative workspace rooms.',
     details: [
-      'Peer-to-peer mesh WebRTC audio channels for paired coding sessions',
-      'Noise suppression and voice activity detection in the browser',
-      'Selective forwarding unit (SFU) fallback for multi-user rooms',
+      'In-editor audio rooms for pair programming',
+      'Adaptive SFU routing for larger teams',
     ],
-    techPills: ['WebRTC', 'MediaSoup / Pion', 'DTLS-SRTP', 'Opus Audio'],
-  },
-  {
-    id: 'webcontainers',
-    title: 'WebContainers In-Browser Execution',
-    category: 'future',
-    categoryLabel: 'Future — Exploring',
-    status: 'Exploring',
-    summary:
-      'Run Node.js and client runtimes entirely within the browser via WebAssembly and shared array buffers, eliminating backend server container spin-up time.',
-    details: [
-      'Zero-latency compilation and execution inside WebAssembly micro-kernels',
-      'Runs Node.js, npm, and dev servers entirely on client hardware',
-      'Hybrid fallback to Docker containers for heavy C++, Python, and Java binaries',
-    ],
-    techPills: ['WebContainers API', 'WebAssembly', 'SharedArrayBuffer'],
+    techPills: ['WebRTC', 'Opus Audio', 'WebSockets'],
   },
   {
     id: 'cloud-hosting',
-    title: 'One-Click Cloud Deployment & Edge Hosting',
+    title: 'One-Click Edge Deployments',
     category: 'future',
-    categoryLabel: 'Future — Exploring',
+    categoryLabel: 'Future · Exploring',
     status: 'Exploring',
     summary:
-      'Deploy any web project from Devnolith Studio to a globally distributed edge CDN with a custom domain and automated SSL certificates.',
+      'Publish web previews directly from Studio branches with custom domains and automated TLS.',
     details: [
-      'Instant container-to-static edge conversion with automated build detection',
-      'Automated Let\'s Encrypt SSL provisioning and custom domain DNS routing',
-      'Serverless function routing for dynamic API endpoints',
+      'Auto-detected builds from branch snapshots',
+      'Automated HTTPS certificate provisioning',
     ],
-    techPills: ['Fly.io / Edge Clusters', 'Traefik', 'Let\'s Encrypt', 'Anycast DNS'],
-  },
-  {
-    id: 'advanced-swarms',
-    title: 'Autonomous Multi-Agent Swarms',
-    category: 'future',
-    categoryLabel: 'Future — Exploring',
-    status: 'Exploring',
-    summary:
-      'Multi-agent collaborative pipelines where specialized agents (Architect, Implementer, Security Reviewer, Test Writer) collaborate concurrently on complex tasks.',
-    details: [
-      'Role-based agent division of labor with inter-agent message passing',
-      'Parallel branch generation with automated consensus verification',
-      'Comprehensive audit trails of every agent reasoning token and tool invocation',
-    ],
-    techPills: ['Gemini 2.0 Flash/Pro', 'Agent Swarm Protocol', 'Vector Memory'],
+    techPills: ['Edge CDN', 'TLS', 'DNS'],
   },
 ];
 
 const TECH_CATEGORIES: TechCategory[] = [
   {
     id: 'frontend',
-    title: 'Frontend & Client Architecture',
+    title: 'Frontend & Editor',
     icon: 'Layout',
     items: [
-      { name: 'React', version: 'v18.3.1', role: 'Component-driven UI architecture & hooks' },
-      { name: 'TypeScript', version: 'v5.4.5', role: 'Strict end-to-end static type verification' },
-      { name: 'Vite', version: 'v5.2.0', role: 'Sub-second ESM build tooling & HMR' },
-      { name: 'Monaco Editor', version: 'v0.47.0', role: 'Flagship IDE code editor & diff viewer' },
-      { name: 'Tailwind CSS', version: 'v3.4.1', role: 'Utility-first styling & Solar Tangerine tokens' },
-      { name: 'Motion', version: 'v12.4.7', role: 'Fluid spring physics & layout transitions' },
-      { name: 'TanStack React Query', version: 'v5.28.4', role: 'Declarative async data caching & mutations' },
-      { name: 'Lucide React', version: 'v0.363.0', role: 'Crisp SVG iconography & telemetry glyphs' },
+      { name: 'React 18', role: 'Component UI architecture & concurrent rendering' },
+      { name: 'TypeScript', role: 'End-to-end static type safety across packages' },
+      { name: 'Monaco Editor', role: 'Code editor, diff viewer & multi-cursor host' },
+      { name: 'Tailwind CSS & Vite', role: 'Utility design system & fast ESM bundling' },
     ],
   },
   {
     id: 'backend',
-    title: 'Backend & Application Tier',
+    title: 'Backend & Real-Time',
     icon: 'Server',
     items: [
-      { name: 'Node.js', version: 'v20.x Alpine', role: 'LTS asynchronous runtime environment' },
-      { name: 'Express', version: 'v4.19.2', role: 'Modular REST API & middleware routing' },
-      { name: 'Socket.IO', version: 'v4.7.5', role: 'Low-latency bidirectional WebSocket transport' },
-      { name: 'BullMQ', version: 'v5.7.0', role: 'Distributed job orchestration & background workers' },
-      { name: 'node-pty', version: 'v1.0.2', role: 'Native Linux pseudoterminal terminal bindings' },
-      { name: 'Zod', version: 'v3.22.4', role: 'Strict schema validation at all API boundaries' },
-      { name: 'JSON Web Tokens', version: 'v9.0.2', role: 'Dual-token access & refresh rotation' },
+      { name: 'Node.js & Express', role: 'REST API gateway & auth middleware' },
+      { name: 'Socket.IO', role: 'Low-latency rooms, presence & stream transport' },
+      { name: 'BullMQ', role: 'Distributed execution queue & worker orchestration' },
+      { name: 'Zod & JWT', role: 'Boundary validation & dual-token auth rotation' },
     ],
   },
   {
     id: 'database',
-    title: 'Database & Persistent Storage',
+    title: 'Data & Collaboration',
     icon: 'Database',
     items: [
-      { name: 'PostgreSQL', version: 'v16.2', role: 'ACID relational database & document snapshots' },
-      { name: 'Prisma ORM', version: 'v5.12.1', role: 'Type-safe database migrations & query client' },
-      { name: 'Redis', version: 'v7.2.4', role: 'Pub/sub collaboration mesh, BullMQ, & caching' },
-      { name: 'pgvector Extension', version: 'v0.6.0', role: 'High-dimensional vector similarity indexing' },
-    ],
-  },
-  {
-    id: 'collab',
-    title: 'Real-Time Collaboration Mesh',
-    icon: 'Network',
-    items: [
-      { name: 'Yjs', version: 'v13.6.14', role: 'Mathematical CRDT document model' },
-      { name: 'y-monaco', version: 'v0.1.4', role: 'Live Monaco multi-cursor awareness binding' },
-      { name: 'y-websocket', version: 'v1.5.0', role: 'Binary update serialization over WebSockets' },
-      { name: 'Redis Pub/Sub Adapter', version: 'v4.6.0', role: 'Multi-node server message broadcast mesh' },
+      { name: 'PostgreSQL', role: 'Primary relational store & branch snapshots' },
+      { name: 'pgvector & Redis', role: 'Vector search index, pub/sub & rate limits' },
+      { name: 'Prisma ORM', role: 'Type-safe schema migrations & query client' },
+      { name: 'Yjs & y-monaco', role: 'Conflict-free CRDT sync & cursor awareness' },
     ],
   },
   {
     id: 'ai-ml',
-    title: 'AI & Machine Learning Engine',
+    title: 'AI & Code Intelligence',
     icon: 'Brain',
     items: [
-      { name: 'Google Gemini 1.5 Pro', version: 'Latest', role: 'High-context reasoning & autonomous agent loop' },
-      { name: 'Google Gemini 2.0 Flash', version: 'Latest', role: 'Sub-second real-time streaming assistant' },
-      { name: 'Gemini Embeddings', version: 'text-embedding-004', role: '768-dimensional semantic code representations' },
-      { name: 'AST Code Chunker', version: 'Custom', role: 'Syntax-aware function & class parsing' },
+      { name: 'Gemini 1.5 Pro', role: 'Multi-file reasoning & staged diff workflows' },
+      { name: 'Gemini 2.0 Flash', role: 'Low-latency streaming editor assistance' },
+      { name: 'Gemini Embeddings', role: '768-dim semantic representations per branch' },
+      { name: 'AST Code Chunker', role: 'Syntax-aware function & class indexing' },
     ],
   },
   {
     id: 'devops',
-    title: 'Infrastructure & Container DevOps',
+    title: 'Containers & Edge',
     icon: 'Boxes',
     items: [
-      { name: 'Docker Engine', version: 'v26.0.0', role: 'Multi-stage container execution sandboxes' },
-      { name: 'Docker Compose', version: 'v2.26.1', role: '6-service production mesh orchestration' },
-      { name: 'Nginx Reverse Proxy', version: 'v1.25.4-alpine', role: 'Edge gateway, rate limiting, & preview routing' },
-      { name: 'Alpine Linux', version: 'v3.19', role: 'Minimalist secure base container distributions' },
+      { name: 'Docker Engine', role: 'Isolated polyglot runtimes & preview sandboxes' },
+      { name: 'Docker Compose', role: 'Multi-service production stack orchestration' },
+      { name: 'Nginx Gateway', role: 'TLS termination, HTTP/WS routing & caching' },
+      { name: 'Alpine Linux', role: 'Minimal hardened runtime container images' },
     ],
   },
   {
     id: 'testing',
-    title: 'Testing & Quality Assurance',
+    title: 'Testing & Quality',
     icon: 'ShieldCheck',
     items: [
-      { name: 'Vitest', version: 'v1.5.0', role: 'Ultra-fast Vite-native unit test runner' },
-      { name: 'React Testing Library', version: 'v15.0.1', role: 'Accessible DOM-based user interaction tests' },
-      { name: 'ESLint', version: 'v8.57.0', role: 'Strict code style and invariant linting' },
-      { name: 'TypeScript Strict', version: 'v5.4.5', role: 'Zero-any compiler configuration' },
+      { name: 'Vitest', role: 'Unit & API integration suite for web and server' },
+      { name: 'Playwright', role: 'Automated Chromium end-to-end verification' },
+      { name: 'Testing Library', role: 'Component DOM & interaction coverage' },
+      { name: 'TypeScript Strict', role: 'Strict compiler checks across monorepo' },
     ],
   },
 ];
@@ -553,10 +399,6 @@ const INITIAL_COMMUNITY_FEATURES: CommunityFeature[] = [
 export function RoadmapPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-
-  // Navigation State
-  const [activeRoadmapCategory, setActiveRoadmapCategory] = useState<'all' | RoadmapCategory>('all');
-  const [roadmapSearch, setRoadmapSearch] = useState('');
 
   // Persistent Client Voter ID for guest upvoting
   const [clientVoterId] = useState<string>(() => {
@@ -682,70 +524,10 @@ export function RoadmapPage() {
     });
   };
 
-  // Filtered Roadmap Items
-  const filteredRoadmapItems = ROADMAP_ITEMS.filter((item) => {
-    const matchesCategory =
-      activeRoadmapCategory === 'all' || item.category === activeRoadmapCategory;
-    const matchesSearch =
-      roadmapSearch.trim() === '' ||
-      item.title.toLowerCase().includes(roadmapSearch.toLowerCase()) ||
-      item.summary.toLowerCase().includes(roadmapSearch.toLowerCase()) ||
-      item.techPills.some((p) => p.toLowerCase().includes(roadmapSearch.toLowerCase()));
-    return matchesCategory && matchesSearch;
-  });
-
-  // Section A Horizontal Scroll Wheel & Progress Tracking
-  const roadmapScrollRef = useRef<HTMLDivElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  useEffect(() => {
-    const el = roadmapScrollRef.current;
-    if (!el) return;
-
-    const onWheel = (e: WheelEvent) => {
-      // Map vertical wheel scroll to horizontal scrolling across roadmap cards
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        const canScrollLeft = el.scrollLeft > 0;
-        const canScrollRight = el.scrollLeft < el.scrollWidth - el.clientWidth - 1;
-
-        if ((e.deltaY > 0 && canScrollRight) || (e.deltaY < 0 && canScrollLeft)) {
-          e.preventDefault();
-          el.scrollBy({ left: e.deltaY * 1.25, behavior: 'auto' });
-        }
-      }
-    };
-
-    const updateProgress = () => {
-      const maxScroll = el.scrollWidth - el.clientWidth;
-      if (maxScroll <= 0) {
-        setScrollProgress(0);
-      } else {
-        setScrollProgress(Math.min(100, Math.max(0, (el.scrollLeft / maxScroll) * 100)));
-      }
-    };
-
-    el.addEventListener('wheel', onWheel, { passive: false });
-    el.addEventListener('scroll', updateProgress, { passive: true });
-    updateProgress();
-
-    return () => {
-      el.removeEventListener('wheel', onWheel);
-      el.removeEventListener('scroll', updateProgress);
-    };
-  }, [filteredRoadmapItems.length]);
-
-  useEffect(() => {
-    if (roadmapScrollRef.current) {
-      roadmapScrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
-    }
-  }, [activeRoadmapCategory]);
-
-  const scrollRoadmap = (direction: 'left' | 'right') => {
-    if (roadmapScrollRef.current) {
-      const offset = direction === 'left' ? -350 : 350;
-      roadmapScrollRef.current.scrollBy({ left: offset, behavior: 'smooth' });
-    }
-  };
+  const visibleHorizons = ROADMAP_HORIZONS.map((horizon) => ({
+    ...horizon,
+    items: ROADMAP_ITEMS.filter((item) => item.category === horizon.id),
+  }));
 
   return (
     <div className="relative min-h-dvh bg-background text-foreground selection:bg-primary/25 selection:text-foreground">
@@ -851,125 +633,28 @@ export function RoadmapPage() {
         {/* ================================================================== */}
         {/* SECTION A — PRODUCT ROADMAP */}
         {/* ================================================================== */}
-        <section id="roadmap" className="space-y-6 scroll-mt-20">
-          <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
-            <div>
-              <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                Product Roadmap
-              </h2>
-              <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-                Upcoming features, active work, and long-term plans.
-              </p>
-            </div>
-
-            {/* Category Filter Pills & Search & Carousel Controls */}
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="glass-control flex items-center rounded-xl p-0.5">
-                {(
-                  [
-                    { id: 'all', label: 'All Horizons' },
-                    { id: 'now', label: 'Now · Ready' },
-                    { id: 'next', label: 'Next · Planned' },
-                    { id: 'future', label: 'Future · Exploring' },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveRoadmapCategory(tab.id)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                      activeRoadmapCategory === tab.id
-                        ? 'bg-primary text-primary-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Quick Search */}
-              <div className="glass-control flex items-center rounded-xl px-2.5 py-0.5">
-                <Search className="h-3.5 w-3.5 text-muted-foreground" />
-                <input
-                  id="roadmap-search"
-                  name="roadmapSearch"
-                  type="text"
-                  placeholder="Filter features…"
-                  value={roadmapSearch}
-                  onChange={(e) => setRoadmapSearch(e.target.value)}
-                  className="w-24 bg-transparent px-1.5 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none sm:w-32"
-                />
-              </div>
-
-              {/* Left / Right Carousel Navigation Buttons */}
-              <div className="hidden sm:flex items-center gap-1 glass-control rounded-xl p-0.5">
-                <button
-                  type="button"
-                  onClick={() => scrollRoadmap('left')}
-                  title="Scroll left"
-                  aria-label="Scroll left"
-                  className="rounded-lg p-1 text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground transition-colors"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollRoadmap('right')}
-                  title="Scroll right"
-                  aria-label="Scroll right"
-                  className="rounded-lg p-1 text-muted-foreground hover:bg-foreground/[0.08] hover:text-foreground transition-colors"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
+        <section id="roadmap" className="space-y-5 scroll-mt-20">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              Product Roadmap
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+              Upcoming features, active work, and long-term plans.
+            </p>
           </div>
 
-          {/* Roadmap Horizontal Scroll Wheel / Rail */}
-          <div className="relative group">
-            {/* Horizontal Scroll Rail */}
-            <div
-              ref={roadmapScrollRef}
-              className="flex gap-3.5 overflow-x-auto pb-2 pt-1 snap-x snap-mandatory scroll-smooth no-scrollbar"
-              tabIndex={0}
-              role="region"
-              aria-label="Roadmap initiatives scroll rail"
-            >
-              {filteredRoadmapItems.map((item) => (
-                <RoadmapCard key={item.id} item={item} />
-              ))}
-            </div>
-
-            {/* Scroll Progress Bar */}
-            <div className="mt-2.5 flex items-center justify-end text-[11px] text-muted-foreground px-1">
-              <div className="flex items-center gap-2">
-                <div className="h-1 w-24 sm:w-36 rounded-full bg-foreground/[0.08] overflow-hidden">
-                  <div
-                    className="h-full bg-primary transition-all duration-150 rounded-full"
-                    style={{ width: `${Math.max(8, scrollProgress)}%` }}
-                  />
-                </div>
-                <span className="font-mono text-[10px] w-8 text-right">
-                  {Math.round(scrollProgress)}%
-                </span>
-              </div>
-            </div>
+          {/* 3 Grouped Horizon Cards: Now · Planned · Future */}
+          <div className="grid gap-4 md:grid-cols-3">
+            {visibleHorizons.map((horizon) => (
+              <HorizonCard key={horizon.id} horizon={horizon} />
+            ))}
           </div>
-
-          {filteredRoadmapItems.length === 0 && (
-            <div className="glass-mirror rounded-2xl p-6 text-center">
-              <p className="font-mono text-xs text-muted-foreground">
-                No roadmap initiatives match the current filter "{roadmapSearch}".
-              </p>
-            </div>
-          )}
         </section>
 
         {/* ================================================================== */}
         {/* SECTION B — TECHNOLOGY STACK */}
         {/* ================================================================== */}
-        <section id="tech-stack" className="space-y-6 scroll-mt-20">
+        <section id="tech-stack" className="space-y-5 scroll-mt-20">
           <div>
             <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               Production Stack & Libraries
@@ -987,26 +672,20 @@ export function RoadmapPage() {
                     <span className="h-2 w-2 rounded-full bg-primary" />
                     {category.title}
                   </h3>
-                  <span className="font-mono text-[10px] text-muted-foreground">
-                    {category.items.length} Packages
-                  </span>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="grid grid-cols-2 gap-2">
                   {category.items.map((item) => (
                     <div
                       key={item.name}
-                      className="glass-control flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs"
+                      className="rounded-xl border border-border/50 bg-foreground/[0.025] px-2.5 py-2 text-xs"
                     >
-                      <div>
-                        <div className="font-medium text-foreground">{item.name}</div>
-                        <div className="text-[10px] text-muted-foreground">{item.role}</div>
+                      <div className="font-medium text-foreground truncate" title={item.name}>
+                        {item.name}
                       </div>
-                      {item.version && (
-                        <span className="font-mono text-[10px] font-semibold text-primary">
-                          {item.version}
-                        </span>
-                      )}
+                      <div className="mt-0.5 text-[10.5px] leading-snug text-muted-foreground line-clamp-2">
+                        {item.role}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -1258,51 +937,52 @@ export function RoadmapPage() {
 // HELPER SUB-COMPONENTS
 // ============================================================================
 
-function RoadmapCard({ item }: { item: RoadmapItem }) {
+function HorizonCard({
+  horizon,
+}: {
+  horizon: {
+    id: RoadmapCategory;
+    label: string;
+    subtitle: string;
+    dotColor: string;
+    accentText: string;
+    items: RoadmapItem[];
+  };
+}) {
   return (
-    <div className="glass-mirror flex flex-col justify-between rounded-2xl p-4 space-y-3 w-[290px] sm:w-[330px] shrink-0 snap-start h-[340px]">
-      <div className="space-y-2 overflow-hidden">
-        {/* Top: Category Tag & Status Badge */}
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] text-muted-foreground truncate">
-            {item.categoryLabel}
-          </span>
-          <StatusBadge status={item.status} />
+    <div className="glass-mirror flex flex-col rounded-2xl p-4 sm:p-5 space-y-3.5">
+      {/* Horizon Header */}
+      <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2.5">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className={`h-2 w-2 rounded-full ${horizon.dotColor}`} />
+            <h3 className="font-semibold text-foreground text-sm">{horizon.label}</h3>
+          </div>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">{horizon.subtitle}</p>
         </div>
-
-        {/* Title */}
-        <h3 className="font-semibold text-foreground text-sm line-clamp-1" title={item.title}>
-          {item.title}
-        </h3>
-
-        {/* Summary */}
-        <p className="text-xs leading-relaxed text-muted-foreground line-clamp-3">
-          {item.summary}
-        </p>
-
-        {/* Details list */}
-        <ul className="space-y-1 text-[11px] text-muted-foreground/80 pt-0.5">
-          {item.details.slice(0, 3).map((detail, idx) => (
-            <li key={idx} className="flex items-start gap-1.5">
-              <span className="mt-1 h-1 w-1 rounded-full bg-primary shrink-0" />
-              <span className="line-clamp-1">{detail}</span>
-            </li>
-          ))}
-        </ul>
+        <span className={`font-mono text-[11px] font-semibold ${horizon.accentText}`}>
+          {horizon.items.length} items
+        </span>
       </div>
 
-      {/* Bottom: Tech Pills */}
-      <div className="pt-2 border-t border-border/50 shrink-0">
-        <div className="flex flex-wrap gap-1">
-          {item.techPills.slice(0, 4).map((pill) => (
-            <span
-              key={pill}
-              className="rounded-md bg-foreground/[0.04] px-1.5 py-0.5 font-mono text-[9px] text-muted-foreground"
-            >
-              {pill}
-            </span>
-          ))}
-        </div>
+      {/* Grouped Initiatives */}
+      <div className="space-y-2.5">
+        {horizon.items.map((item) => (
+          <div
+            key={item.id}
+            className="rounded-xl border border-border/50 bg-foreground/[0.025] p-3 space-y-1.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="font-medium text-foreground text-xs sm:text-[13px]">
+                {item.title}
+              </h4>
+              <StatusBadge status={item.status} />
+            </div>
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              {item.summary}
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -1312,28 +992,28 @@ function StatusBadge({ status }: { status: FeatureStatus }) {
   switch (status) {
     case 'Completed':
       return (
-        <span className="glass-control inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-400">
+        <span className="glass-control inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-400">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
           Completed
         </span>
       );
     case 'In Progress':
       return (
-        <span className="glass-control inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium text-primary">
+        <span className="glass-control inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium text-primary">
           <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
           In Progress
         </span>
       );
     case 'Planned':
       return (
-        <span className="glass-control inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium text-sky-400">
+        <span className="glass-control inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium text-sky-400">
           <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
           Planned
         </span>
       );
     case 'Exploring':
       return (
-        <span className="glass-control inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium text-purple-400">
+        <span className="glass-control inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-medium text-purple-400">
           <span className="h-1.5 w-1.5 rounded-full bg-purple-400" />
           Exploring
         </span>

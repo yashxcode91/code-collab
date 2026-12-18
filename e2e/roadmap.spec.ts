@@ -48,29 +48,10 @@ test.describe('Roadmap & Architecture Portal (E2E)', () => {
     await expect(studioReturn).toHaveAttribute('href', '/');
   });
 
-  test('allows filtering roadmap horizons via carousel tabs', async ({ page }) => {
-    // Check horizon filter tabs
-    const allTab = page.getByRole('button', { name: 'All Horizons' });
-    const nowTab = page.getByRole('button', { name: 'Now · Ready' });
-    const nextTab = page.getByRole('button', { name: 'Next · Planned' });
-    const futureTab = page.getByRole('button', { name: 'Future · Exploring' });
-
-    await expect(allTab).toBeVisible();
-    await expect(nowTab).toBeVisible();
-    await expect(nextTab).toBeVisible();
-    await expect(futureTab).toBeVisible();
-
-    // Click "Now · Ready" tab
-    await nowTab.click();
-    await expect(nowTab).toHaveClass(/bg-primary/);
-
-    // Click "Future · Exploring" tab
-    await futureTab.click();
-    await expect(futureTab).toHaveClass(/bg-primary/);
-
-    // Return to "All Horizons"
-    await allTab.click();
-    await expect(allTab).toHaveClass(/bg-primary/);
+  test('displays all three grouped roadmap horizon cards', async ({ page }) => {
+    await expect(page.getByRole('heading', { name: 'Now · Ready' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Next · Planned' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Future · Exploring' })).toBeVisible();
   });
 
   test('displays technology stack grid and engineering principles', async ({ page }) => {

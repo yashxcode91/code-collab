@@ -260,18 +260,28 @@
 
   /*
    * Flagship Crystal Mirror Glass for focal containers (Auth card, Hero banner, Navbar, Sidebar, Modal):
-   * Employs `::before` for angled glass surface catchlight and `::after` for a 1px horizontal crown glare.
+   * Layers the angled glass catchlight directly in `background-image` behind card text (never above children)
+   * and keeps `::after` strictly for the 1px horizontal crown glare.
    */
   .glass-mirror {
     position: relative;
-    background-image: linear-gradient(
-      142deg,
-      rgba(255, 255, 255, 0.8) 0%,
-      rgba(255, 255, 255, 0.42) 32%,
-      rgba(255, 255, 255, 0.64) 52%,
-      rgba(246, 248, 252, 0.4) 76%,
-      rgba(255, 255, 255, 0.6) 100%
-    );
+    background-image:
+      linear-gradient(
+        126deg,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.1) 20%,
+        transparent 42%,
+        transparent 80%,
+        rgba(255, 255, 255, 0.18) 100%
+      ),
+      linear-gradient(
+        142deg,
+        rgba(255, 255, 255, 0.84) 0%,
+        rgba(255, 255, 255, 0.56) 34%,
+        rgba(255, 255, 255, 0.7) 54%,
+        rgba(246, 248, 252, 0.52) 78%,
+        rgba(255, 255, 255, 0.68) 100%
+      );
     border: 1px solid rgba(255, 255, 255, 0.94);
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 1),
@@ -281,24 +291,6 @@
       0 14px 36px -14px rgba(var(--studio-rgb), 0.14);
     -webkit-backdrop-filter: blur(12px) saturate(155%);
     backdrop-filter: blur(12px) saturate(155%);
-  }
-
-  .glass-mirror::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: 1;
-    background: linear-gradient(
-      126deg,
-      rgba(255, 255, 255, 0.72) 0%,
-      rgba(255, 255, 255, 0.2) 20%,
-      rgba(255, 255, 255, 0.03) 38%,
-      transparent 50%,
-      transparent 80%,
-      rgba(255, 255, 255, 0.28) 100%
-    );
   }
 
   .glass-mirror::after {
@@ -319,14 +311,23 @@
   }
 
   .dark .glass-mirror {
-    background-image: linear-gradient(
-      142deg,
-      rgba(56, 62, 74, 0.58) 0%,
-      rgba(25, 28, 35, 0.56) 34%,
-      rgba(42, 47, 57, 0.58) 52%,
-      rgba(19, 22, 28, 0.64) 76%,
-      rgba(36, 40, 49, 0.56) 100%
-    );
+    background-image:
+      linear-gradient(
+        126deg,
+        rgba(255, 255, 255, 0.12) 0%,
+        rgba(255, 255, 255, 0.03) 22%,
+        transparent 44%,
+        transparent 78%,
+        rgba(255, 255, 255, 0.06) 100%
+      ),
+      linear-gradient(
+        142deg,
+        rgba(56, 62, 74, 0.62) 0%,
+        rgba(25, 28, 35, 0.6) 34%,
+        rgba(42, 47, 57, 0.6) 52%,
+        rgba(19, 22, 28, 0.66) 76%,
+        rgba(36, 40, 49, 0.58) 100%
+      );
     border: 1px solid rgba(255, 255, 255, 0.22);
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.4),
@@ -337,17 +338,6 @@
       0 0 36px -22px rgba(var(--studio-rgb), 0.08);
     -webkit-backdrop-filter: blur(12px) saturate(150%);
     backdrop-filter: blur(12px) saturate(150%);
-  }
-
-  .dark .glass-mirror::before {
-    background: linear-gradient(
-      126deg,
-      rgba(255, 255, 255, 0.2) 0%,
-      rgba(255, 255, 255, 0.05) 24%,
-      transparent 44%,
-      transparent 78%,
-      rgba(255, 255, 255, 0.09) 100%
-    );
   }
 
   .dark .glass-mirror::after {
@@ -386,8 +376,8 @@
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.16),
       0 2px 6px rgba(0, 0, 0, 0.26);
-    -webkit-backdrop-filter: blur(14px) saturate(165%);
-    backdrop-filter: blur(14px) saturate(165%);
+    -webkit-backdrop-filter: blur(8px) saturate(140%);
+    backdrop-filter: blur(8px) saturate(140%);
   }
 
   .dark .glass-control:hover {
