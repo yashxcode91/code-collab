@@ -526,12 +526,7 @@ export function StudioInspectorDrawer({
                   </span>
                 </>
               )}
-              {resolvedTab === 'history' && (
-              <span className="glass-control shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] text-primary">
-                {historyState.snapshots.length} saved
-              </span>
-            )}
-            {resolvedTab === 'chat' && (
+              {resolvedTab === 'chat' && (
                 <>
                   <MessageSquare
                     className="h-3.5 w-3.5 shrink-0 text-primary"
@@ -885,6 +880,7 @@ export function StudioInspectorDrawer({
                   </label>
                   <input
                     id="invite-identifier"
+                    name="inviteIdentifier"
                     type="text"
                     value={inviteIdentifier}
                     onChange={(e) => setInviteIdentifier(e.target.value)}
@@ -893,6 +889,8 @@ export function StudioInspectorDrawer({
                   />
                   <div className="flex min-w-0 items-center gap-2">
                     <select
+                      id="invite-role"
+                      name="inviteRole"
                       value={inviteRole}
                       onChange={(e) =>
                         setInviteRole(e.target.value as 'editor' | 'viewer')
@@ -974,6 +972,8 @@ export function StudioInspectorDrawer({
                       {canManageRow ? (
                         <div className="flex shrink-0 items-center gap-1">
                           <select
+                            id={`member-role-${member.userId}`}
+                            name={`memberRole-${member.userId}`}
                             value={member.role}
                             disabled={roleMutation.isPending}
                             onChange={(e) =>
@@ -1117,6 +1117,7 @@ export function StudioInspectorDrawer({
                     </label>
                     <select
                       id="acl-node-select"
+                      name="aclNodeId"
                       value={effectiveAclNodeId ?? ''}
                       onChange={(e) =>
                         onSelectAclTarget(e.target.value || null)
@@ -1281,6 +1282,7 @@ export function StudioInspectorDrawer({
                       </label>
                       <input
                         id="studio-settings-name"
+                        name="projectName"
                         type="text"
                         value={nameInput}
                         onChange={(e) => setNameInput(e.target.value)}
@@ -1297,6 +1299,7 @@ export function StudioInspectorDrawer({
                       </label>
                       <textarea
                         id="studio-settings-desc"
+                        name="projectDescription"
                         rows={2}
                         value={descInput}
                         onChange={(e) => setDescInput(e.target.value)}
@@ -1352,6 +1355,7 @@ export function StudioInspectorDrawer({
                       </div>
                       <input
                         id="studio-settings-editors"
+                        name="maxConcurrentEditors"
                         type="range"
                         min={COLLAB_LIMITS.MIN_CONCURRENT_EDITORS}
                         max={COLLAB_LIMITS.MAX_CONCURRENT_EDITORS}
