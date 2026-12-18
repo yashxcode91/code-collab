@@ -304,7 +304,7 @@ export function LandingPage() {
             aria-hidden="true"
           />
 
-          <div className="glass-mirror relative flex items-center justify-between gap-3 rounded-2xl border border-border/80 px-4 py-2.5 sm:px-5 shadow-2xl backdrop-blur-2xl">
+          <div className="glass-mirror relative flex items-center justify-between gap-3 rounded-2xl border border-border/80 px-4 py-2.5 sm:px-5 shadow-2xl backdrop-blur-md">
             {/* Logo & Product Name */}
             <div className="flex shrink-0 items-center z-20">
               <BrandLogo size="md" />
@@ -405,7 +405,7 @@ export function LandingPage() {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="mt-2 glass-mirror rounded-2xl border border-border/80 px-4 py-5 shadow-2xl backdrop-blur-2xl lg:hidden">
+          <div className="mt-2 glass-mirror rounded-2xl border border-border/80 px-4 py-5 shadow-2xl backdrop-blur-md lg:hidden">
             <nav className="flex flex-col gap-3 font-medium text-sm">
               <a
                 href="#features"

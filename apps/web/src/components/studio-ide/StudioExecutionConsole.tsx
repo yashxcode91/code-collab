@@ -42,6 +42,42 @@ const formatDuration = (ms: number | null | undefined): string => {
   return `${(ms / 1000).toFixed(2)}s`;
 };
 
+function ExecutionDurationBadge({
+  activeRun,
+  elapsedMs,
+  isRunActive,
+}: {
+  activeRun: ExecutionRunDto;
+  elapsedMs: number;
+  isRunActive: boolean;
+}) {
+  const [liveMs, setLiveMs] = useState<number>(elapsedMs);
+
+  useEffect(() => {
+    if (!isRunActive) {
+      setLiveMs(activeRun.durationMs ?? elapsedMs);
+      return;
+    }
+    const anchorIso = activeRun.startedAt ?? activeRun.createdAt;
+    const anchorMs = Date.parse(anchorIso);
+    if (!Number.isFinite(anchorMs)) {
+      setLiveMs(elapsedMs);
+      return;
+    }
+
+    const tick = () => setLiveMs(Math.max(0, Date.now() - anchorMs));
+    tick();
+    const timer = window.setInterval(tick, 250);
+    return () => window.clearInterval(timer);
+  }, [activeRun.createdAt, activeRun.durationMs, activeRun.startedAt, elapsedMs, isRunActive]);
+
+  return (
+    <span className="text-muted-foreground">
+      {formatDuration(isRunActive ? liveMs : activeRun.durationMs ?? liveMs)}
+    </span>
+  );
+}
+
 const getStatusBadgeStyle = (status: ExecutionRunDto['status']): string => {
   switch (status) {
     case 'COMPLETED':
@@ -312,11 +348,11 @@ export function StudioExecutionConsole({
                 </span>
               )}
 
-              <span className="text-muted-foreground">
-                {formatDuration(
-                  isRunActive ? elapsedMs : activeRun.durationMs ?? elapsedMs,
-                )}
-              </span>
+              <ExecutionDurationBadge
+                activeRun={activeRun}
+                elapsedMs={elapsedMs}
+                isRunActive={isRunActive}
+              />
 
               <span className="hidden text-muted-foreground/80 md:inline">
                 · {activeRun.entryFileName}

@@ -35,12 +35,6 @@ interface UseExecutionConsoleParams {
   onOpenConsole?: () => void;
 }
 
-const isTerminalStatus = (status: ExecutionRunDto['status']): boolean =>
-  status === 'COMPLETED' ||
-  status === 'FAILED' ||
-  status === 'TIMEOUT' ||
-  status === 'CANCELLED';
-
 const buildSegmentsFromRun = (run: ExecutionRunDto): ConsoleOutputSegment[] => {
   const segments: ConsoleOutputSegment[] = [];
   if (run.stdout) {
@@ -82,6 +76,8 @@ export function useExecutionConsole({
 
   const activeRunIdRef = useRef<string | null>(activeRunId);
   activeRunIdRef.current = activeRunId;
+  const activeRunRef = useRef<ExecutionRunDto | null>(null);
+  activeRunRef.current = activeRun;
   const activeRunFileIdRef = useRef<string | null>(null);
   activeRunFileIdRef.current = activeRun?.fileId ?? null;
   const onSelectRunRef = useRef(onSelectRun);
@@ -133,20 +129,19 @@ export function useExecutionConsole({
     void fetchExecutionRunDetail(projectId, activeRunId)
       .then((detail) => {
         if (cancelled || activeRunIdRef.current !== detail.id) return;
-        setActiveRun((prev) => {
-          // Don't clobber live chunks already received beyond DB snapshot
-          if (
-            prev &&
-            prev.id === detail.id &&
-            lastChunkSeqRef.current > 0 &&
-            prev.status === 'RUNNING' &&
-            detail.status === 'RUNNING'
-          ) {
-            return prev;
-          }
-          setSegments(buildSegmentsFromRun(detail));
-          return detail;
-        });
+        const currentRun = activeRunRef.current;
+        // Don't clobber live chunks already received beyond DB snapshot
+        if (
+          currentRun &&
+          currentRun.id === detail.id &&
+          lastChunkSeqRef.current > 0 &&
+          currentRun.status === 'RUNNING' &&
+          detail.status === 'RUNNING'
+        ) {
+          return;
+        }
+        setActiveRun(detail);
+        setSegments(buildSegmentsFromRun(detail));
         if (detail.durationMs !== null) {
           setElapsedMs(detail.durationMs);
         }
@@ -172,26 +167,12 @@ export function useExecutionConsole({
     };
   }, [activeRunId, enabled, projectId]);
 
-  // Live elapsed stopwatch while QUEUED or RUNNING
+  // Keep static elapsedMs synced to completed duration without polling inside parent StudioPage
   useEffect(() => {
-    if (!activeRun || isTerminalStatus(activeRun.status)) {
-      if (activeRun?.durationMs !== null && activeRun?.durationMs !== undefined) {
-        setElapsedMs(activeRun.durationMs);
-      }
-      return;
+    if (activeRun?.durationMs !== null && activeRun?.durationMs !== undefined) {
+      setElapsedMs(activeRun.durationMs);
     }
-
-    const anchorIso = activeRun.startedAt ?? activeRun.createdAt;
-    const anchorMs = Date.parse(anchorIso);
-    if (!Number.isFinite(anchorMs)) return;
-
-    const tick = () => {
-      setElapsedMs(Math.max(0, Date.now() - anchorMs));
-    };
-    tick();
-    const timer = window.setInterval(tick, 100);
-    return () => window.clearInterval(timer);
-  }, [activeRun]);
+  }, [activeRun?.durationMs]);
 
   // Multiplex Socket.IO execution room events on shared studio socket
   useEffect(() => {

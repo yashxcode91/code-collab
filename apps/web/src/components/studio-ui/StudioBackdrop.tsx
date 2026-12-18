@@ -10,15 +10,55 @@ export function StudioBackdrop() {
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      style={{ contain: 'strict', transform: 'translateZ(0)' }}
     >
-      {/* 1. Focused Solar Tangerine Top Spotlight so frosted dark glass catches crisp warmth */}
-      <div className="absolute left-[-8%] top-[-14%] h-[580px] w-[580px] rounded-full bg-primary/15 blur-[130px] dark:bg-primary/[0.085]" />
+      {/* 1. Focused Solar Tangerine Top Spotlight rendered via radial gradient (no blur filter readback) */}
+      <div
+        className="absolute left-[-12%] top-[-18%] h-[680px] w-[680px] rounded-full dark:hidden"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(var(--studio-rgb), 0.14) 0%, rgba(var(--studio-rgb), 0.04) 42%, transparent 72%)',
+        }}
+      />
+      <div
+        className="hidden dark:block absolute left-[-12%] top-[-18%] h-[680px] w-[680px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(var(--studio-rgb), 0.085) 0%, rgba(var(--studio-rgb), 0.025) 42%, transparent 72%)',
+        }}
+      />
 
       {/* 2. Cool Silver Counterbalance Halo on Opposite Diagonal */}
-      <div className="absolute bottom-[-16%] right-[-10%] h-[540px] w-[540px] rounded-full bg-slate-400/20 blur-[140px] dark:bg-slate-400/[0.09]" />
+      <div
+        className="absolute bottom-[-20%] right-[-14%] h-[640px] w-[640px] rounded-full dark:hidden"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(148, 163, 184, 0.2) 0%, rgba(148, 163, 184, 0.06) 44%, transparent 72%)',
+        }}
+      />
+      <div
+        className="hidden dark:block absolute bottom-[-20%] right-[-14%] h-[640px] w-[640px] rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(148, 163, 184, 0.09) 0%, rgba(148, 163, 184, 0.025) 44%, transparent 72%)',
+        }}
+      />
 
-      {/* 3. Crisp Cool Slate Mist Behind Center Horizon */}
-      <div className="absolute left-1/2 top-[34%] h-[360px] w-[620px] -translate-x-1/2 rounded-full bg-primary/[0.07] blur-[120px] dark:bg-slate-300/[0.045]" />
+      {/* 3. Subtle Mist Behind Center Horizon */}
+      <div
+        className="absolute left-1/2 top-[28%] h-[440px] w-[720px] -translate-x-1/2 rounded-full dark:hidden"
+        style={{
+          background:
+            'radial-gradient(ellipse, rgba(var(--studio-rgb), 0.06) 0%, transparent 70%)',
+        }}
+      />
+      <div
+        className="hidden dark:block absolute left-1/2 top-[28%] h-[440px] w-[720px] -translate-x-1/2 rounded-full"
+        style={{
+          background:
+            'radial-gradient(ellipse, rgba(203, 213, 225, 0.045) 0%, transparent 70%)',
+        }}
+      />
 
       {/* 4. Architectural Orthographic Line Grid masked radially toward viewport perimeter */}
       <div
@@ -34,29 +74,19 @@ export function StudioBackdrop() {
         }}
       />
 
-      {/* 5. Fine Precision Dot Matrix Inside Primary Reading Corridor */}
-      <svg
-        className="absolute inset-0 h-full w-full text-slate-400/45 dark:text-white/[0.11]"
+      {/* 5. Fine Precision Dot Matrix via lightweight CSS background gradient */}
+      <div
+        className="absolute inset-0 opacity-60 dark:opacity-100"
         style={{
+          backgroundImage:
+            'radial-gradient(circle at 1.5px 1.5px, rgba(148, 163, 184, 0.28) 1px, transparent 0)',
+          backgroundSize: '24px 24px',
           maskImage:
             'radial-gradient(ellipse 68% 58% at 50% 28%, black 18%, transparent 92%)',
           WebkitMaskImage:
             'radial-gradient(ellipse 68% 58% at 50% 28%, black 18%, transparent 92%)',
         }}
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <pattern
-            id="studio-dot-matrix"
-            width="24"
-            height="24"
-            patternUnits="userSpaceOnUse"
-          >
-            <circle cx="1.5" cy="1.5" r="1" fill="currentColor" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#studio-dot-matrix)" />
-      </svg>
+      />
 
       {/* 6. Large Concentric Reference Circles Framing the Workspace Stage */}
       <div className="hidden lg:block absolute left-1/2 top-[160px] h-[780px] w-[780px] -translate-x-1/2 rounded-full border border-slate-900/[0.04] dark:border-white/[0.04]" />
