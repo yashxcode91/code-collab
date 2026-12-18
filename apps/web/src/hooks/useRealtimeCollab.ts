@@ -427,8 +427,14 @@ export function useRealtimeCollab({
         });
       }
       if (current) {
-        current.doc.destroy();
+        const docToDestroy = current.doc;
         activeSessionRef.current = null;
+        // Defer doc.destroy() one microtask so child MonacoBinding.destroy() can unobserve before Y.Doc clears handlers
+        queueMicrotask(() => {
+          if (!docToDestroy.isDestroyed) {
+            docToDestroy.destroy();
+          }
+        });
       }
       socket.removeAllListeners();
       socket.disconnect();
@@ -458,9 +464,14 @@ export function useRealtimeCollab({
           fileId: prev.fileId,
         });
       }
-      prev.doc.destroy();
+      const docToDestroy = prev.doc;
       activeSessionRef.current = null;
       pendingAckCountRef.current = 0;
+      queueMicrotask(() => {
+        if (!docToDestroy.isDestroyed) {
+          docToDestroy.destroy();
+        }
+      });
     }
 
     setRoomReady(false);
@@ -503,9 +514,14 @@ export function useRealtimeCollab({
             fileId: session.fileId,
           });
         }
-        session.doc.destroy();
+        const docToDestroy = session.doc;
         activeSessionRef.current = null;
         pendingAckCountRef.current = 0;
+        queueMicrotask(() => {
+          if (!docToDestroy.isDestroyed) {
+            docToDestroy.destroy();
+          }
+        });
       }
     };
   }, [enabled, projectId, branchId, fileId, joinRoomSession]);

@@ -258,7 +258,71 @@ export function StudioEditorPane({
   const isWaitingForNewBufferRef = useRef(isWaitingForNewBuffer);
   isWaitingForNewBufferRef.current = isWaitingForNewBuffer;
 
-  // Dispose Monaco listeners, overlay, and Studio models on unmount
+  // Bind `y-monaco` to the active Monaco model once both model path and Yjs room are ready.
+  // Declared BEFORE the model-disposal unmount effect so binding cleanup runs before models dispose.
+  useEffect(() => {
+    const editor = editorRef.current;
+    const model = editor?.getModel() ?? null;
+    if (
+      !isEditorMounted ||
+      !collabRoomReady ||
+      !collabYText ||
+      collabYText.doc?.isDestroyed ||
+      !editor ||
+      !model ||
+      model.isDisposed() ||
+      !expectedModelPath
+    ) {
+      return;
+    }
+
+    if (model.uri.toString() !== expectedModelPath) {
+      return;
+    }
+
+    const binding = new MonacoBinding(collabYText, model, new Set([editor]));
+    let isBindingDestroyed = false;
+    const originalDestroy = binding.destroy.bind(binding);
+    const safeDestroy = () => {
+      if (isBindingDestroyed) return;
+      isBindingDestroyed = true;
+      if (collabYText.doc?.isDestroyed) {
+        // Y.Doc.destroy() already cleared all observers; avoid invoking Y.Text.unobserve twice
+        return;
+      }
+      originalDestroy();
+    };
+    binding.destroy = safeDestroy;
+
+    // Publish initial cursor coordinates as soon as the CRDT room & model bind cleanly
+    const sel = editor.getSelection();
+    const pos = editor.getPosition();
+    if (pos) {
+      onPublishAwarenessRef.current({
+        cursor: {
+          anchorLine: sel?.selectionStartLineNumber ?? pos.lineNumber,
+          anchorColumn: sel?.selectionStartColumn ?? pos.column,
+          headLine: pos.lineNumber,
+          headColumn: pos.column,
+        },
+        focusLine: pos.lineNumber,
+        isTyping: false,
+      });
+    }
+
+    return () => {
+      safeDestroy();
+    };
+  }, [
+    isEditorMounted,
+    collabRoomReady,
+    collabActiveRoomKey,
+    collabYText,
+    expectedModelPath,
+    activeModelUri,
+  ]);
+
+  // Dispose Monaco listeners, overlay, and Studio models on unmount (after MonacoBinding cleanup)
   useEffect(() => {
     return () => {
       if (typingTimerRef.current) {
@@ -293,55 +357,6 @@ export function StudioEditorPane({
     const timer = setInterval(() => setNowTick(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [hasRemotePeers]);
-
-  // Bind `y-monaco` to the active Monaco model once both model path and Yjs room are ready
-  useEffect(() => {
-    const editor = editorRef.current;
-    const model = editor?.getModel() ?? null;
-    if (
-      !isEditorMounted ||
-      !collabRoomReady ||
-      !collabYText ||
-      !editor ||
-      !model ||
-      !expectedModelPath
-    ) {
-      return;
-    }
-
-    if (model.uri.toString() !== expectedModelPath) {
-      return;
-    }
-
-    const binding = new MonacoBinding(collabYText, model, new Set([editor]));
-
-    // Publish initial cursor coordinates as soon as the CRDT room & model bind cleanly
-    const sel = editor.getSelection();
-    const pos = editor.getPosition();
-    if (pos) {
-      onPublishAwarenessRef.current({
-        cursor: {
-          anchorLine: sel?.selectionStartLineNumber ?? pos.lineNumber,
-          anchorColumn: sel?.selectionStartColumn ?? pos.column,
-          headLine: pos.lineNumber,
-          headColumn: pos.column,
-        },
-        focusLine: pos.lineNumber,
-        isTyping: false,
-      });
-    }
-
-    return () => {
-      binding.destroy();
-    };
-  }, [
-    isEditorMounted,
-    collabRoomReady,
-    collabActiveRoomKey,
-    collabYText,
-    expectedModelPath,
-    activeModelUri,
-  ]);
 
   // Fallback sync when NOT in an active CRDT room (e.g., offline REST conflict reload)
   useEffect(() => {
