@@ -124,7 +124,7 @@ export const StudioPreviewPane: React.FC<StudioPreviewPaneProps> = ({
       data-testid="studio-preview-pane"
     >
       {/* 1. Header Toolbar */}
-      <div className="flex items-center justify-between px-2.5 py-1.5 bg-[#0d1117] border-b border-zinc-800/80 gap-1.5 shrink-0 select-none overflow-x-auto">
+      <div className="flex flex-wrap items-center justify-between px-2.5 py-1.5 bg-[#0d1117] border-b border-zinc-800/80 gap-x-1.5 gap-y-1.5 shrink-0 select-none">
         {/* Left: Status Pill */}
         <div className="flex items-center gap-1.5 shrink-0">
           <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium font-mono border bg-zinc-900 border-zinc-800">
@@ -158,7 +158,7 @@ export const StudioPreviewPane: React.FC<StudioPreviewPaneProps> = ({
         </div>
 
         {/* Center: Address Bar with Port Selector */}
-        <div className="flex-1 min-w-[90px] max-w-[280px] mx-1 flex items-center bg-[#161b22] border border-zinc-700/60 rounded px-1.5 py-1 text-xs font-mono text-zinc-300 gap-1 overflow-hidden">
+        <div className="flex-1 min-w-[140px] max-w-[280px] flex items-center bg-[#161b22] border border-zinc-700/60 rounded px-1.5 py-1 text-xs font-mono text-zinc-300 gap-1 overflow-hidden">
           <span className="text-zinc-500 select-none text-[11px] shrink-0 hidden sm:inline">http://</span>
           <span className="truncate flex-1 text-[11px]" title={effectivePreviewUrl ?? ''}>
             {effectivePreviewUrl
@@ -168,10 +168,12 @@ export const StudioPreviewPane: React.FC<StudioPreviewPaneProps> = ({
 
           {/* Port Selector Dropdown */}
           <select
+            id="preview-port-select"
+            name="previewPort"
             aria-label="Select preview port"
             value={selectedPort}
             onChange={(e) => setSelectedPort(Number(e.target.value))}
-            className="bg-zinc-800 hover:bg-zinc-750 text-orange-400 font-mono text-[10.5px] font-medium border border-zinc-700/80 rounded px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-orange-500 cursor-pointer shrink-0"
+            className="bg-zinc-800 hover:bg-zinc-750 text-orange-400 font-mono text-[10.5px] font-medium border border-zinc-700/80 rounded px-1 py-0.5 focus:outline-none focus:ring-1 focus:ring-orange-500 cursor-pointer shrink-0 max-w-[115px]"
             title={`Switch destination port (current: :${selectedPort}${PORT_LABELS[selectedPort] ? ` - ${PORT_LABELS[selectedPort]}` : ''})`}
           >
             {availablePorts.map((p) => (
@@ -193,7 +195,7 @@ export const StudioPreviewPane: React.FC<StudioPreviewPaneProps> = ({
         </div>
 
         {/* Right: Device Toggles & Actions */}
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1 shrink-0 ml-auto">
           {/* Device Breakpoints */}
           <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded p-0.5 shrink-0">
             <button
