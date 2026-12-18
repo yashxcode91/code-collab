@@ -321,38 +321,38 @@ export function LandingPage() {
             aria-hidden="true"
           />
 
-          <div className="glass-mirror relative flex items-center justify-between rounded-2xl border border-border/80 px-4 py-2.5 sm:px-5 shadow-2xl backdrop-blur-2xl">
+          <div className="glass-mirror relative flex items-center justify-between gap-3 rounded-2xl border border-border/80 px-4 py-2.5 sm:px-5 shadow-2xl backdrop-blur-2xl">
             {/* Logo & Product Name */}
-            <div className="flex items-center z-20">
+            <div className="flex shrink-0 items-center z-20">
               <BrandLogo size="md" />
             </div>
 
-            {/* Desktop Nav Links in Segmented Pill Box (True Absolute Center on Large Screens) */}
+            {/* Desktop Nav Links in Segmented Pill Box */}
             <nav
-              className="glass-control hidden md:flex items-center rounded-2xl p-1.5 border border-border/70 shadow-inner text-xs font-semibold gap-0.5 lg:gap-1 lg:absolute lg:left-1/2 lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 z-10"
+              className="glass-control hidden lg:flex shrink-0 items-center rounded-2xl p-1.5 border border-border/70 shadow-inner text-xs font-semibold gap-0.5 xl:gap-1 z-10"
               aria-label="Main Navigation"
             >
               <a
                 href="#features"
-                className="rounded-xl px-3 py-1.5 lg:px-3.5 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground active:scale-95"
+                className="whitespace-nowrap shrink-0 rounded-xl px-2.5 py-1.5 xl:px-3.5 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground active:scale-95"
               >
                 Features
               </a>
               <a
                 href="#how-it-works"
-                className="rounded-xl px-3 py-1.5 lg:px-3.5 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground active:scale-95"
+                className="whitespace-nowrap shrink-0 rounded-xl px-2.5 py-1.5 xl:px-3.5 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground active:scale-95"
               >
                 How It Works
               </a>
               <a
                 href="#architecture"
-                className="rounded-xl px-3 py-1.5 lg:px-3.5 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground active:scale-95"
+                className="whitespace-nowrap shrink-0 rounded-xl px-2.5 py-1.5 xl:px-3.5 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground active:scale-95"
               >
                 Architecture
               </a>
               <Link
                 to="/roadmap"
-                className="rounded-xl px-3 py-1.5 lg:px-3.5 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground flex items-center gap-1.5 active:scale-95"
+                className="whitespace-nowrap shrink-0 rounded-xl px-2.5 py-1.5 xl:px-3.5 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground flex items-center gap-1.5 active:scale-95"
               >
                 <span>Roadmap</span>
                 <span className="rounded-full bg-primary/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-primary">
@@ -361,26 +361,26 @@ export function LandingPage() {
               </Link>
               <a
                 href="#pricing"
-                className="rounded-xl px-3 py-1.5 lg:px-3.5 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground active:scale-95"
+                className="whitespace-nowrap shrink-0 rounded-xl px-2.5 py-1.5 xl:px-3.5 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground active:scale-95"
               >
                 Pricing
               </a>
               <a
                 href="#faq"
-                className="rounded-xl px-3 py-1.5 lg:px-3.5 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground active:scale-95"
+                className="whitespace-nowrap shrink-0 rounded-xl px-2.5 py-1.5 xl:px-3.5 text-muted-foreground transition-all hover:bg-foreground/[0.08] hover:text-foreground active:scale-95"
               >
                 FAQ
               </a>
             </nav>
 
             {/* Right Action Controls */}
-            <div className="flex items-center gap-2.5 z-20">
+            <div className="flex shrink-0 items-center gap-2.5 z-20">
               <ThemeToggle />
 
               {user ? (
                 <Link
                   to="/dashboard"
-                  className="btn-studio-primary inline-flex h-9 items-center justify-center gap-2 rounded-xl px-4 text-xs font-semibold shadow-md shadow-primary/25 hover:shadow-primary/40 transition-all active:scale-95"
+                  className="btn-studio-primary whitespace-nowrap inline-flex h-9 items-center justify-center gap-2 rounded-xl px-4 text-xs font-semibold shadow-md shadow-primary/25 hover:shadow-primary/40 transition-all active:scale-95"
                 >
                   <span>Open Studio</span>
                   <span className="hidden font-mono text-[11px] opacity-80 sm:inline">
@@ -392,13 +392,13 @@ export function LandingPage() {
                 <div className="flex items-center gap-2">
                   <Link
                     to="/login"
-                    className="glass-control hidden h-9 items-center justify-center rounded-xl px-3.5 text-xs font-semibold text-foreground transition-all hover:bg-foreground/[0.08] sm:inline-flex shadow-sm"
+                    className="glass-control whitespace-nowrap hidden h-9 items-center justify-center rounded-xl px-3.5 text-xs font-semibold text-foreground transition-all hover:bg-foreground/[0.08] sm:inline-flex shadow-sm"
                   >
                     Sign in
                   </Link>
                   <Link
                     to="/register"
-                    className="btn-studio-primary inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold shadow-md shadow-primary/25 hover:shadow-primary/40 transition-all active:scale-95"
+                    className="btn-studio-primary whitespace-nowrap inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold shadow-md shadow-primary/25 hover:shadow-primary/40 transition-all active:scale-95"
                   >
                     <span>Get Started</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -410,7 +410,7 @@ export function LandingPage() {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="glass-control inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:text-foreground md:hidden"
+                className="glass-control inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:text-foreground lg:hidden"
                 aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={mobileMenuOpen}
               >
@@ -422,7 +422,7 @@ export function LandingPage() {
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="mt-2 glass-mirror rounded-2xl border border-border/80 px-4 py-5 shadow-2xl backdrop-blur-2xl md:hidden">
+          <div className="mt-2 glass-mirror rounded-2xl border border-border/80 px-4 py-5 shadow-2xl backdrop-blur-2xl lg:hidden">
             <nav className="flex flex-col gap-3 font-medium text-sm">
               <a
                 href="#features"
