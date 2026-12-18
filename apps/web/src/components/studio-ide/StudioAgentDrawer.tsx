@@ -232,6 +232,7 @@ export function StudioAgentDrawer({
             </label>
             <textarea
               id="agent-prompt"
+              name="agentPrompt"
               value={promptInput}
               onChange={(e) => setPromptInput(e.target.value)}
               disabled={isRunning}

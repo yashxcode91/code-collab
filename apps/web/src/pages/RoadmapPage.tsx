@@ -933,6 +933,8 @@ export function RoadmapPage() {
               <div className="glass-control flex items-center rounded-xl px-2.5 py-0.5">
                 <Search className="h-3.5 w-3.5 text-muted-foreground" />
                 <input
+                  id="roadmap-search"
+                  name="roadmapSearch"
                   type="text"
                   placeholder="Filter features…"
                   value={roadmapSearch}
@@ -1244,6 +1246,7 @@ export function RoadmapPage() {
                   </label>
                   <input
                     id="suggest-title"
+                    name="suggestTitle"
                     type="text"
                     required
                     placeholder="e.g. AI-assisted Git Conflict Resolver"
@@ -1261,6 +1264,7 @@ export function RoadmapPage() {
                   </label>
                   <select
                     id="suggest-category"
+                    name="suggestCategory"
                     value={suggestCategory}
                     onChange={(e) =>
                       setSuggestCategory(e.target.value as FeedbackCategory)
@@ -1285,6 +1289,7 @@ export function RoadmapPage() {
                 </label>
                 <textarea
                   id="suggest-desc"
+                  name="suggestDescription"
                   required
                   rows={2}
                   placeholder="Explain why this feature matters and how developers would use it..."

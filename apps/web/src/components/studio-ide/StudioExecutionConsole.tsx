@@ -232,6 +232,8 @@ export function StudioExecutionConsole({
           </div>
 
           <select
+            id="execution-language-select"
+            name="executionLanguage"
             aria-label="Execution runtime language"
             value={language}
             disabled={!canRun || isRunActive || isStarting}
@@ -612,6 +614,8 @@ export function StudioExecutionConsole({
           stdin&gt;
         </span>
         <input
+          id="execution-stdin-input"
+          name="executionStdin"
           type="text"
           value={stdinValue}
           disabled={!canSendStdinToActive || isSendingStdin}

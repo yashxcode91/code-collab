@@ -304,6 +304,8 @@ export function FileExplorerPane({
           />
         )}
         <input
+          id="explorer-create-node-input"
+          name="createNodeName"
           type="text"
           autoFocus
           value={createName}
@@ -378,6 +380,8 @@ export function FileExplorerPane({
             className="flex items-center gap-1 py-1 pr-2"
           >
             <input
+              id="explorer-rename-node-input"
+              name="renameNodeName"
               type="text"
               autoFocus
               value={renameDraft.value}
@@ -611,6 +615,8 @@ export function FileExplorerPane({
             className="flex items-center gap-1 py-1 pr-2"
           >
             <select
+              id="explorer-move-target-select"
+              name="moveTargetParentId"
               value={moveDraft.targetParentId}
               onChange={(e) =>
                 setMoveDraft({

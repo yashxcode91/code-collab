@@ -227,6 +227,8 @@ export function SemanticSearchModal({
         <div className="flex items-center gap-3 border-b border-border/50 px-4 py-3">
           <Search className="h-5 w-5 text-primary shrink-0" />
           <input
+            id="semantic-search-query"
+            name="semanticSearchQuery"
             ref={inputRef}
             type="text"
             value={query}

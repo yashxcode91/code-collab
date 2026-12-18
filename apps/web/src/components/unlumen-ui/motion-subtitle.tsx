@@ -37,9 +37,11 @@ export function MotionSubtitle({
       )}
       aria-live="polite"
     >
+      <span className="sr-only">{text}</span>
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={text}
+          aria-hidden="true"
           className="inline-flex max-w-full flex-wrap justify-center"
           initial={{ opacity: 0, y: directionY * 0.75, filter: 'blur(4px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}

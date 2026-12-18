@@ -182,6 +182,8 @@ export function StudioSnapshotDiffModal({
             <label className="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
               <span>Compare with:</span>
               <select
+                id="snapshot-diff-target-select"
+                name="targetSnapshotId"
                 value={targetSnapshotId}
                 onChange={(e) => setTargetSnapshotId(e.target.value)}
                 className="glass-control rounded-xl px-2.5 py-1 text-xs text-foreground focus:outline-none"
@@ -231,6 +233,8 @@ export function StudioSnapshotDiffModal({
               <div className="flex flex-wrap items-center gap-3">
                 <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-muted-foreground">
                   <input
+                    id="snapshot-diff-safety-backup"
+                    name="createSafetySnapshot"
                     type="checkbox"
                     checked={createSafetySnapshot}
                     onChange={(e) => setCreateSafetySnapshot(e.target.checked)}

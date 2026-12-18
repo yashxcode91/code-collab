@@ -12,6 +12,7 @@ import {
   oauthStartController,
   refreshTokenController,
   registerController,
+  sessionController,
 } from './auth.controller';
 
 const registerIpLimiter = createRateLimitMiddleware({
@@ -84,7 +85,10 @@ authRouter.post(
   asyncHandler(refreshTokenController)
 );
 
-// Session verification endpoint called by AuthProvider on frontend load
+// Non-failing session probe called by AuthProvider on initial mount (returns { user: null } when anonymous)
+authRouter.get('/session', asyncHandler(sessionController));
+
+// Session verification endpoint (strict 401 when unauthenticated)
 authRouter.get('/me', requireAuth, asyncHandler(meController));
 
 // Browser redirect flows for Google (PKCE) & GitHub OAuth 2.0

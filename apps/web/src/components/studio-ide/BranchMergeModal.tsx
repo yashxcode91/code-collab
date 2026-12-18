@@ -368,6 +368,7 @@ export function BranchMergeModal({
                 </label>
                 <select
                   id="merge-source-branch"
+                  name="mergeSourceBranchId"
                   value={sourceBranchId}
                   onChange={(e) => {
                     setSourceBranchId(e.target.value);
@@ -412,6 +413,7 @@ export function BranchMergeModal({
                 </label>
                 <select
                   id="merge-target-branch"
+                  name="mergeTargetBranchId"
                   value={targetBranchId}
                   onChange={(e) => {
                     setTargetBranchId(e.target.value);
@@ -739,6 +741,8 @@ export function BranchMergeModal({
                               </div>
                             </div>
                             <textarea
+                              id="merge-custom-content"
+                              name="mergeCustomContent"
                               value={
                                 customContents[selectedChange.path] ??
                                 selectedChange.sourceContent ??
@@ -826,6 +830,8 @@ export function BranchMergeModal({
                 {isOwner && sourceBranch && !sourceBranch.isDefault ? (
                   <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground hover:text-foreground">
                     <input
+                      id="merge-delete-source-branch"
+                      name="deleteSourceBranch"
                       type="checkbox"
                       checked={deleteSourceBranch}
                       onChange={(e) => setDeleteSourceBranch(e.target.checked)}

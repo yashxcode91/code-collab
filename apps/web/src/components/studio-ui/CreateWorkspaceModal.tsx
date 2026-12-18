@@ -201,6 +201,7 @@ export function CreateWorkspaceModal({
                   </label>
                   <input
                     id="ws-name"
+                    name="name"
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -228,6 +229,7 @@ export function CreateWorkspaceModal({
                   </label>
                   <textarea
                     id="ws-desc"
+                    name="description"
                     rows={2}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -315,6 +317,7 @@ export function CreateWorkspaceModal({
                     </div>
                     <input
                       id="ws-editors"
+                      name="maxConcurrentEditors"
                       type="range"
                       min={COLLAB_LIMITS.MIN_CONCURRENT_EDITORS}
                       max={COLLAB_LIMITS.MAX_CONCURRENT_EDITORS}

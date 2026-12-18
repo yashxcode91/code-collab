@@ -220,6 +220,7 @@ export function StudioHistoryPanel({
 
           <input
             id="snapshot-title-input"
+            name="snapshotTitle"
             type="text"
             value={title}
             maxLength={SNAPSHOT_LIMITS.MAX_TITLE_CHARS}
@@ -231,6 +232,8 @@ export function StudioHistoryPanel({
 
           {showDescription && (
             <textarea
+              id="snapshot-description-input"
+              name="snapshotDescription"
               value={description}
               rows={2}
               maxLength={SNAPSHOT_LIMITS.MAX_DESCRIPTION_CHARS}
@@ -418,6 +421,8 @@ export function StudioHistoryPanel({
                     </p>
                     <label className="flex cursor-pointer items-center gap-2 text-[11px] text-muted-foreground">
                       <input
+                        id="snapshot-safety-backup"
+                        name="createSafetySnapshot"
                         type="checkbox"
                         checked={createSafetySnapshot}
                         onChange={(e) =>

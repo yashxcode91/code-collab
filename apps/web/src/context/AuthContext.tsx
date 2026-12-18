@@ -37,7 +37,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 /**
  * Provides global session state (`user`, `isLoading`) and auth actions (`login`, `register`, `logout`).
- * Rehydrates the current user from the server's HttpOnly cookie on initial app mount via `/api/auth/me`.
+ * Rehydrates the current user from the server's HttpOnly cookie on initial app mount via `/api/auth/session`.
  */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
@@ -48,11 +48,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let cancelled = false;
 
-    apiRequest<AuthResponse>('/api/auth/me')
+    apiRequest<{ user: User | null }>('/api/auth/session')
       .then((res) => {
-        if (!cancelled) setUser(res.user);
+        if (!cancelled) setUser(res.user ?? null);
       })
-      .catch(() => {
+      .catch(async (err) => {
+        if (err instanceof ApiClientError && err.statusCode === 404) {
+          try {
+            const fallback = await apiRequest<AuthResponse>('/api/auth/me');
+            if (!cancelled) setUser(fallback.user);
+            return;
+          } catch {
+            // Fall through to null user
+          }
+        }
         if (!cancelled) setUser(null);
       })
       .finally(() => {

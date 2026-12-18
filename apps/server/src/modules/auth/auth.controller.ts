@@ -20,8 +20,10 @@ import {
   getOAuthStateCookieOptions,
   getRefreshCookieMaxAgeMs,
   getRefreshCookieOptions,
+  verifyAccessToken,
 } from '../../utils/jwt';
 import {
+  getUserById,
   loginUser,
   registerUser,
   revokeRefreshToken,
@@ -157,6 +159,61 @@ export const meController: RequestHandler = async (req, res, next) => {
   const response: ApiResponse<AuthResponse> = {
     success: true,
     data: { user: req.user },
+  };
+  res.status(200).json(response);
+};
+
+/**
+ * Non-failing session probe for public frontend hydration (`200 { user: User | null }`).
+ * Silently refreshes an expired access token if a valid refresh cookie exists, avoiding
+ * browser 401 console noise for unauthenticated Landing/Roadmap visitors.
+ */
+export const sessionController: RequestHandler = async (req, res) => {
+  const token = req.cookies?.[AUTH_COOKIE_NAME];
+  if (typeof token === 'string' && token.length > 0) {
+    try {
+      const payload = verifyAccessToken(token);
+      const user = await getUserById(payload.sub);
+      if (user) {
+        const response: ApiResponse<{ user: AuthResponse['user'] | null }> = {
+          success: true,
+          data: { user },
+        };
+        res.status(200).json(response);
+        return;
+      }
+    } catch {
+      // Access token missing/expired — try refresh cookie below
+    }
+  }
+
+  const rawRefreshToken = req.cookies?.[REFRESH_COOKIE_NAME];
+  if (typeof rawRefreshToken === 'string' && rawRefreshToken.length > 0) {
+    try {
+      const { user, accessToken, refreshToken } =
+        await rotateRefreshToken(rawRefreshToken);
+      res.cookie(AUTH_COOKIE_NAME, accessToken, {
+        ...getAuthCookieOptions(),
+        maxAge: getAuthCookieMaxAgeMs(),
+      });
+      res.cookie(REFRESH_COOKIE_NAME, refreshToken, {
+        ...getRefreshCookieOptions(),
+        maxAge: getRefreshCookieMaxAgeMs(),
+      });
+      const response: ApiResponse<{ user: AuthResponse['user'] | null }> = {
+        success: true,
+        data: { user },
+      };
+      res.status(200).json(response);
+      return;
+    } catch {
+      // Invalid/expired refresh token — fall through as anonymous
+    }
+  }
+
+  const response: ApiResponse<{ user: AuthResponse['user'] | null }> = {
+    success: true,
+    data: { user: null },
   };
   res.status(200).json(response);
 };

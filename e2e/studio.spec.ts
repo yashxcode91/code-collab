@@ -26,7 +26,7 @@ const MOCK_PROJECTS = [
 test.describe('Dashboard & Studio Workspaces (E2E)', () => {
   test.beforeEach(async ({ page }) => {
     // Mock authentication session as active logged-in user
-    await page.route('**/api/auth/me', async (route) => {
+    await page.route(/\/api\/auth\/(me|session)$/, async (route) => {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',

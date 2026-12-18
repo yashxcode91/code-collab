@@ -692,6 +692,8 @@ export function StudioTopBar({
                         className="flex items-center gap-1.5 border-t border-border/60 pt-2.5"
                       >
                         <input
+                          id="new-branch-name"
+                          name="newBranchName"
                           type="text"
                           value={newBranchName}
                           onChange={(e) => setNewBranchName(e.target.value)}

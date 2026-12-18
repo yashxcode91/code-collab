@@ -897,6 +897,8 @@ export function DashboardPage() {
                   aria-hidden="true"
                 />
                 <input
+                  id="workspace-search"
+                  name="workspaceSearch"
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -1135,6 +1137,8 @@ export function DashboardPage() {
                     className="flex items-center gap-1.5"
                   >
                     <input
+                      id="github-handle-input"
+                      name="githubHandle"
                       type="text"
                       value={githubInput}
                       onChange={(e) => setGithubInput(e.target.value)}

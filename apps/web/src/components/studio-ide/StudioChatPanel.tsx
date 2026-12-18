@@ -336,6 +336,8 @@ export function StudioChatPanel({
 
             <div className="flex items-end gap-2">
               <textarea
+                id="workspace-chat-input"
+                name="workspaceChatMessage"
                 rows={2}
                 value={draft}
                 maxLength={CHAT_LIMITS.MAX_MESSAGE_CHARS}

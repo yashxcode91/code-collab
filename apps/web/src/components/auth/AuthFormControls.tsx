@@ -53,6 +53,7 @@ export function TextField({
       </label>
       <input
         id={id}
+        name={id}
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -113,6 +114,7 @@ export function PasswordField({
       <div className="relative">
         <input
           id={id}
+          name={id}
           type={showPassword ? 'text' : 'password'}
           value={value}
           onChange={(e) => onChange(e.target.value)}

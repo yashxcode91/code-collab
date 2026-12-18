@@ -226,4 +226,23 @@ describe('Auth Endpoints & HttpOnly Cookie Lifecycle', () => {
     expect(unknownRes.body.error.message).toBe(wrongPwRes.body.error.message);
     expect(oauthRes.body.error.message).toBe(wrongPwRes.body.error.message);
   });
+
+  it('returns 200 { user: null } on GET /api/auth/session when anonymous and { user } when signed in', async () => {
+    const anonRes = await request(app).get('/api/auth/session');
+    expect(anonRes.status).toBe(200);
+    expect(anonRes.body.success).toBe(true);
+    expect(anonRes.body.data.user).toBeNull();
+
+    const agent = request.agent(app);
+    const loginRes = await agent
+      .post('/api/auth/login')
+      .set('Origin', TRUSTED_ORIGIN)
+      .send({ identifier: email, password });
+    expect(loginRes.status).toBe(200);
+
+    const sessionRes = await agent.get('/api/auth/session');
+    expect(sessionRes.status).toBe(200);
+    expect(sessionRes.body.success).toBe(true);
+    expect(sessionRes.body.data.user.email).toBe(email);
+  });
 });
