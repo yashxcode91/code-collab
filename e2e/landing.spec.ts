@@ -164,5 +164,7 @@ test.describe('Public Marketing Website / Landing Page (E2E)', () => {
     await expect(footer.getByRole('link', { name: 'Roadmap & Voting' })).toBeVisible();
     await expect(footer.getByRole('link', { name: 'Zero-Trust Sandboxes' })).toBeVisible();
     await expect(footer.getByRole('link', { name: 'Core Pillars' })).toBeVisible();
+    await expect(footer.getByRole('link', { name: 'Terms of Service' })).toBeVisible();
+    await expect(footer.getByRole('link', { name: 'Privacy Policy' })).toBeVisible();
   });
 });

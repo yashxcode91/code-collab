@@ -1358,14 +1358,14 @@ export function LandingPage() {
                   </Link>
                 </li>
                 <li>
-                  <span className="text-muted-foreground/60 cursor-not-allowed">
+                  <Link to="/terms" className="hover:text-foreground transition-colors">
                     Terms of Service
-                  </span>
+                  </Link>
                 </li>
                 <li>
-                  <span className="text-muted-foreground/60 cursor-not-allowed">
+                  <Link to="/privacy" className="hover:text-foreground transition-colors">
                     Privacy Policy
-                  </span>
+                  </Link>
                 </li>
               </ul>
             </div>

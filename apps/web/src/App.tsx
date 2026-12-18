@@ -11,6 +11,7 @@ import { LandingPage } from '@/pages/LandingPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { RegisterPage } from '@/pages/RegisterPage';
 import { RoadmapPage } from '@/pages/RoadmapPage';
+import { PrivacyPage, TermsPage } from '@/pages/LegalPage';
 
 // Lazy-load Monaco + Studio IDE workers ONLY when navigating into `/studio/:projectId`
 const StudioPage = lazy(() => import('@/pages/StudioPage'));
@@ -115,6 +116,8 @@ export default function App() {
 
               {/* Publicly accessible Roadmap & Architecture portal */}
               <Route path="/roadmap" element={<RoadmapPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
 
               {/* Public-only authentication gates */}
               <Route element={<PublicOnlyRoute />}>
