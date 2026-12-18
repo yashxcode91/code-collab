@@ -287,7 +287,13 @@ export function StudioEditorPane({
       if (isBindingDestroyed) return;
       isBindingDestroyed = true;
       if (collabYText.doc?.isDestroyed) {
-        // Y.Doc.destroy() already cleared all observers; avoid invoking Y.Text.unobserve twice
+        // Y.Doc.destroy() already cleared Yjs observers; still dispose Monaco model listeners
+        const internalBinding = binding as unknown as {
+          _monacoChangeHandler?: { dispose?: () => void };
+          _monacoDisposeHandler?: { dispose?: () => void };
+        };
+        internalBinding._monacoChangeHandler?.dispose?.();
+        internalBinding._monacoDisposeHandler?.dispose?.();
         return;
       }
       originalDestroy();

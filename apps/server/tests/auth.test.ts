@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import { prisma } from '@codecollab/database';
 import { app } from '../src/app';
 import { redis } from '../src/lib/redis';
-import { AUTH_COOKIE_NAME } from '../src/utils/jwt';
+import { AUTH_COOKIE_NAME, REFRESH_COOKIE_NAME } from '../src/utils/jwt';
 
 const TRUSTED_ORIGIN = 'http://localhost:5173';
 // Isolated email suffix so cleanup in beforeAll/afterAll never touches real or other suite users
@@ -244,5 +244,20 @@ describe('Auth Endpoints & HttpOnly Cookie Lifecycle', () => {
     expect(sessionRes.status).toBe(200);
     expect(sessionRes.body.success).toBe(true);
     expect(sessionRes.body.data.user.email).toBe(email);
+
+    const staleRes = await request(app)
+      .get('/api/auth/session')
+      .set('Cookie', [
+        `${AUTH_COOKIE_NAME}=invalid-access-token`,
+        `${REFRESH_COOKIE_NAME}=invalid-refresh-token`,
+      ]);
+    expect(staleRes.status).toBe(200);
+    expect(staleRes.body.success).toBe(true);
+    expect(staleRes.body.data.user).toBeNull();
+    const cleared = Array.isArray(staleRes.headers['set-cookie'])
+      ? staleRes.headers['set-cookie']
+      : [];
+    expect(cleared.some((c) => c.startsWith(`${AUTH_COOKIE_NAME}=;`))).toBe(true);
+    expect(cleared.some((c) => c.startsWith(`${REFRESH_COOKIE_NAME}=;`))).toBe(true);
   });
 });

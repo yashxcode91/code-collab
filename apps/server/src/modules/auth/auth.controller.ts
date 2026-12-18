@@ -207,8 +207,12 @@ export const sessionController: RequestHandler = async (req, res) => {
       res.status(200).json(response);
       return;
     } catch {
-      // Invalid/expired refresh token — fall through as anonymous
+      // Invalid/expired refresh token — clear stale cookies and fall through as anonymous
+      res.clearCookie(AUTH_COOKIE_NAME, getAuthCookieOptions());
+      res.clearCookie(REFRESH_COOKIE_NAME, getRefreshCookieOptions());
     }
+  } else if (typeof token === 'string' && token.length > 0) {
+    res.clearCookie(AUTH_COOKIE_NAME, getAuthCookieOptions());
   }
 
   const response: ApiResponse<{ user: AuthResponse['user'] | null }> = {

@@ -372,13 +372,16 @@ export function useRealtimeCollab({
       ) {
         setServerPermission(msg.permission);
         if (msg.permission === 'denied') {
-          current.doc.destroy();
+          const docToDestroy = current.doc;
           activeSessionRef.current = null;
           pendingAckCountRef.current = 0;
           setYdoc(null);
           setPresenceUsers([]);
           setRoomReady(false);
           setSyncStatus('offline');
+          queueMicrotask(() => {
+            docToDestroy.destroy();
+          });
         }
       }
       onPermissionChangedRef.current?.(msg);
@@ -397,9 +400,12 @@ export function useRealtimeCollab({
           (!err.fileId || err.fileId === current?.fileId))
       ) {
         if (current) {
-          current.doc.destroy();
+          const docToDestroy = current.doc;
           activeSessionRef.current = null;
           pendingAckCountRef.current = 0;
+          queueMicrotask(() => {
+            docToDestroy.destroy();
+          });
         }
         setYdoc(null);
         setPresenceUsers([]);
