@@ -684,12 +684,12 @@ export function StudioAiDrawer({
       </div>
 
       {/* 1-Click Action Chips Bar */}
-      <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-border/40 px-3 py-2 no-scrollbar">
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-border/40 px-3 py-2">
         <button
           type="button"
           disabled={isStreaming}
           onClick={() => quickAction('explain')}
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border/50 bg-background/60 px-2.5 py-1 text-[11px] font-medium transition-colors hover:border-amber-500/40 hover:bg-amber-500/10 hover:text-amber-500 disabled:opacity-40"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border/50 bg-background/60 px-2 py-1 text-[11px] font-medium transition-colors hover:border-amber-500/40 hover:bg-amber-500/10 hover:text-amber-500 disabled:opacity-40"
           title="Explain active selection or file"
         >
           <Lightbulb className="h-3 w-3 text-amber-500" />
@@ -700,7 +700,7 @@ export function StudioAiDrawer({
           type="button"
           disabled={isStreaming}
           onClick={() => quickAction('debug')}
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border/50 bg-background/60 px-2.5 py-1 text-[11px] font-medium transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-500 disabled:opacity-40"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border/50 bg-background/60 px-2 py-1 text-[11px] font-medium transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-500 disabled:opacity-40"
           title="Analyze errors and generate bug fix"
         >
           <Bug className="h-3 w-3 text-rose-500" />
@@ -711,7 +711,7 @@ export function StudioAiDrawer({
           type="button"
           disabled={isStreaming}
           onClick={() => quickAction('generate_tests')}
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border/50 bg-background/60 px-2.5 py-1 text-[11px] font-medium transition-colors hover:border-blue-500/40 hover:bg-blue-500/10 hover:text-blue-500 disabled:opacity-40"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border/50 bg-background/60 px-2 py-1 text-[11px] font-medium transition-colors hover:border-blue-500/40 hover:bg-blue-500/10 hover:text-blue-500 disabled:opacity-40"
           title="Generate comprehensive unit test suite"
         >
           <TestTube className="h-3 w-3 text-blue-500" />
@@ -722,7 +722,7 @@ export function StudioAiDrawer({
           type="button"
           disabled={isStreaming}
           onClick={() => quickAction('review')}
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border/50 bg-background/60 px-2.5 py-1 text-[11px] font-medium transition-colors hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-500 disabled:opacity-40"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border/50 bg-background/60 px-2 py-1 text-[11px] font-medium transition-colors hover:border-emerald-500/40 hover:bg-emerald-500/10 hover:text-emerald-500 disabled:opacity-40"
           title="Senior engineer code review"
         >
           <Code2 className="h-3 w-3 text-emerald-500" />
@@ -733,7 +733,7 @@ export function StudioAiDrawer({
           type="button"
           disabled={isStreaming}
           onClick={() => quickAction('refactor')}
-          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border/50 bg-background/60 px-2.5 py-1 text-[11px] font-medium transition-colors hover:border-purple-500/40 hover:bg-purple-500/10 hover:text-purple-500 disabled:opacity-40"
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border/50 bg-background/60 px-2 py-1 text-[11px] font-medium transition-colors hover:border-purple-500/40 hover:bg-purple-500/10 hover:text-purple-500 disabled:opacity-40"
           title="Refactor for clean code and performance"
         >
           <Wand2 className="h-3 w-3 text-purple-500" />
@@ -941,6 +941,8 @@ export function StudioAiDrawer({
       >
         <div className="relative flex items-center rounded-xl border border-border/60 bg-background/80 shadow-sm focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/40">
           <textarea
+            id="ai-prompt-input"
+            name="aiPrompt"
             value={inputPrompt}
             onChange={(e) => setInputPrompt(e.target.value)}
             onKeyDown={handleKeyDown}
