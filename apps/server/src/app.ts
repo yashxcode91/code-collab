@@ -12,12 +12,14 @@ import {
   notFoundHandler,
 } from './middleware/error.middleware';
 import { validateJwtConfig } from './utils/jwt';
+import { validateWorkerControlConfig } from './modules/sandbox/workerControlClient';
 import { previewGatewayRouter } from './modules/sandbox/previewGateway.middleware';
 
 // Fail fast on startup if security config is missing or malformed
 getAllowedOrigin();
 if (process.env.NODE_ENV !== 'test') {
   validateJwtConfig();
+  validateWorkerControlConfig();
 }
 
 export const app: Application = express();
