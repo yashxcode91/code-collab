@@ -170,20 +170,32 @@ export const meController: RequestHandler = async (req, res, next) => {
  */
 export const sessionController: RequestHandler = async (req, res) => {
   const token = req.cookies?.[AUTH_COOKIE_NAME];
+  let shouldClearAccessCookie = false;
+
   if (typeof token === 'string' && token.length > 0) {
+    let payload: ReturnType<typeof verifyAccessToken> | null = null;
     try {
-      const payload = verifyAccessToken(token);
-      const user = await getUserById(payload.sub);
-      if (user) {
-        const response: ApiResponse<{ user: AuthResponse['user'] | null }> = {
-          success: true,
-          data: { user },
-        };
-        res.status(200).json(response);
-        return;
-      }
+      payload = verifyAccessToken(token);
     } catch {
-      // Access token missing/expired — try refresh cookie below
+      // Malformed or expired access token — safe to clear unless replaced by refresh below
+      shouldClearAccessCookie = true;
+    }
+
+    if (payload) {
+      try {
+        const user = await getUserById(payload.sub);
+        if (user) {
+          const response: ApiResponse<{ user: AuthResponse['user'] | null }> = {
+            success: true,
+            data: { user },
+          };
+          res.status(200).json(response);
+          return;
+        }
+        shouldClearAccessCookie = true;
+      } catch {
+        // Transient DB failure — fail closed as anonymous without clearing valid access cookie
+      }
     }
   }
 
@@ -206,12 +218,20 @@ export const sessionController: RequestHandler = async (req, res) => {
       };
       res.status(200).json(response);
       return;
-    } catch {
-      // Invalid/expired refresh token — clear stale cookies and fall through as anonymous
-      res.clearCookie(AUTH_COOKIE_NAME, getAuthCookieOptions());
-      res.clearCookie(REFRESH_COOKIE_NAME, getRefreshCookieOptions());
+    } catch (err) {
+      // Only clear cookies for confirmed invalid/expired/revoked/deleted-user token errors;
+      // preserve cookies across Redis (503) or transient DB/infrastructure outages.
+      if (
+        err instanceof AppError &&
+        (err.code === 'INVALID_REFRESH_TOKEN' || err.code === 'USER_NOT_FOUND')
+      ) {
+        res.clearCookie(AUTH_COOKIE_NAME, getAuthCookieOptions());
+        res.clearCookie(REFRESH_COOKIE_NAME, getRefreshCookieOptions());
+      } else if (shouldClearAccessCookie) {
+        res.clearCookie(AUTH_COOKIE_NAME, getAuthCookieOptions());
+      }
     }
-  } else if (typeof token === 'string' && token.length > 0) {
+  } else if (shouldClearAccessCookie) {
     res.clearCookie(AUTH_COOKIE_NAME, getAuthCookieOptions());
   }
 

@@ -69,14 +69,15 @@ export const getAllowedOrigin = (): string => {
   return parsed.origin;
 };
 
+const getEffectivePort = (url: URL): string =>
+  url.port || (url.protocol === 'https:' ? '443' : '80');
+
 /**
  * Evaluates whether an incoming request Origin is permitted under CORS and CSRF rules.
- * Supports:
+ * Enforces exact scheme + port matching and supports:
  * - Exact match with canonical CLIENT_URL / FRONTEND_ORIGIN
- * - Equivalent schemes (http/https) on the same configured domain (e.g. while SSL certs are provisioning)
- * - Both apex and 'www' subdomains of the configured domain (e.g. devnolith.in <-> www.devnolith.in)
- * - Direct server IPv4 origin fallback
- * - Localhost in non-production or test environments
+ * - Apex <-> 'www' subdomain equivalence on the same scheme & port (e.g. devnolith.in <-> www.devnolith.in)
+ * - Loopback equivalence (localhost <-> 127.0.0.1) ONLY outside production on the canonical scheme & port
  */
 export const isAllowedOrigin = (requestOrigin?: string | null): boolean => {
   if (!requestOrigin || requestOrigin === 'null') return false;
@@ -94,22 +95,33 @@ export const isAllowedOrigin = (requestOrigin?: string | null): boolean => {
     const canonicalUrl = new URL(canonical);
     const reqUrl = new URL(requestOrigin);
 
-    // Normalize hostnames (lowercase, strip trailing dots)
-    const canonicalHost = canonicalUrl.hostname.toLowerCase();
-    const reqHost = reqUrl.hostname.toLowerCase();
+    if (
+      reqUrl.protocol !== canonicalUrl.protocol ||
+      getEffectivePort(reqUrl) !== getEffectivePort(canonicalUrl)
+    ) {
+      return false;
+    }
 
-    // 1. Same host with http vs https (e.g. while SSL certs are provisioning or behind edge proxy)
+    // Normalize hostnames (lowercase, strip trailing dots)
+    const canonicalHost = canonicalUrl.hostname.toLowerCase().replace(/\.+$/, '');
+    const reqHost = reqUrl.hostname.toLowerCase().replace(/\.+$/, '');
+
+    // 1. Canonical host with trailing-dot/case normalization (scheme & port already verified)
     if (reqHost === canonicalHost) {
       return true;
     }
 
-    // 2. Apex vs www subdomain equivalence (devnolith.in <-> www.devnolith.in)
+    // 2. Apex vs www subdomain equivalence on identical scheme & port
     if (reqHost === `www.${canonicalHost}` || canonicalHost === `www.${reqHost}`) {
       return true;
     }
 
-    // 3. Local development fallbacks
-    if (reqHost === 'localhost' || reqHost === '127.0.0.1') {
+    // 3. Loopback alias equivalence ONLY in non-production environments
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      (reqHost === 'localhost' || reqHost === '127.0.0.1') &&
+      (canonicalHost === 'localhost' || canonicalHost === '127.0.0.1')
+    ) {
       return true;
     }
 

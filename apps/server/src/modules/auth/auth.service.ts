@@ -151,33 +151,71 @@ export const loginUser = async (
 };
 
 /** Revokes a refresh token by recording its unique jti in Redis until expiration. */
-export const revokeRefreshToken = async (rawToken: string): Promise<void> => {
+export const revokeRefreshToken = async (
+  rawToken: string,
+  options?: { failClosed?: boolean }
+): Promise<void> => {
+  let payload;
   try {
-    const payload = verifyRefreshToken(rawToken);
-    if (payload.jti && redis.status === 'ready') {
-      await redis.set(
-        `codecollab:revoked_refresh:${payload.jti}`,
-        '1',
-        'EX',
-        30 * 24 * 60 * 60
+    payload = verifyRefreshToken(rawToken);
+  } catch {
+    return;
+  }
+
+  if (!payload.jti) return;
+
+  if (redis.status !== 'ready') {
+    if (options?.failClosed) {
+      throw new AppError(
+        503,
+        'AUTH_SERVICE_UNAVAILABLE',
+        'Unable to verify session revocation state'
       );
     }
+    return;
+  }
+
+  try {
+    await redis.set(
+      `codecollab:revoked_refresh:${payload.jti}`,
+      '1',
+      'EX',
+      30 * 24 * 60 * 60
+    );
   } catch {
-    // Ignore invalid tokens on revocation
+    if (options?.failClosed) {
+      throw new AppError(
+        503,
+        'AUTH_SERVICE_UNAVAILABLE',
+        'Unable to verify session revocation state'
+      );
+    }
   }
 };
 
-/** Checks whether a refresh token jti has been revoked. */
+/**
+ * Checks whether a refresh token jti has been revoked.
+ * Fails closed when Redis is unreachable so revocation state cannot be bypassed during outages.
+ */
 export const isRefreshTokenRevoked = async (jti: string): Promise<boolean> => {
-  try {
-    if (redis.status === 'ready') {
-      const exists = await redis.exists(`codecollab:revoked_refresh:${jti}`);
-      return exists === 1;
-    }
-  } catch {
-    // If Redis is unreachable, fail open to avoid service outage
+  if (redis.status !== 'ready') {
+    throw new AppError(
+      503,
+      'AUTH_SERVICE_UNAVAILABLE',
+      'Unable to verify session revocation state'
+    );
   }
-  return false;
+
+  try {
+    const exists = await redis.exists(`codecollab:revoked_refresh:${jti}`);
+    return exists === 1;
+  } catch {
+    throw new AppError(
+      503,
+      'AUTH_SERVICE_UNAVAILABLE',
+      'Unable to verify session revocation state'
+    );
+  }
 };
 
 /**
@@ -219,8 +257,8 @@ export const rotateRefreshToken = async (
     );
   }
 
-  // Enforce single-use refresh token rotation: invalidate old token
-  await revokeRefreshToken(rawToken);
+  // Enforce single-use refresh token rotation: invalidate old token (fail closed if Redis is down)
+  await revokeRefreshToken(rawToken, { failClosed: true });
 
   const accessToken = signAccessToken({ sub: dbUser.id, role: dbUser.role });
   const { refreshToken: newRefreshToken } = signRefreshToken(dbUser.id);

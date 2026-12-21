@@ -3,7 +3,7 @@ import request from 'supertest';
 import { prisma } from '@codecollab/database';
 import { app } from '../src/app';
 import { redis } from '../src/lib/redis';
-import { getAllowedOrigin } from '../src/middleware/csrf.middleware';
+import { getAllowedOrigin, isAllowedOrigin } from '../src/middleware/csrf.middleware';
 import { AUTH_COOKIE_NAME } from '../src/utils/jwt';
 
 const TRUSTED_ORIGIN = 'http://localhost:5173';
@@ -64,6 +64,18 @@ describe('Backend Security Infrastructure (CORS, CSRF, Errors)', () => {
         process.env.NODE_ENV = 'production';
         process.env.CLIENT_URL = 'https://app.codecollab.dev/';
         expect(getAllowedOrigin()).toBe('https://app.codecollab.dev');
+        expect(isAllowedOrigin('https://app.codecollab.dev')).toBe(true);
+        expect(isAllowedOrigin('https://www.app.codecollab.dev')).toBe(true);
+        expect(isAllowedOrigin('https://app.codecollab.dev:8443')).toBe(false);
+        expect(isAllowedOrigin('http://app.codecollab.dev')).toBe(false);
+        expect(isAllowedOrigin('http://localhost:5173')).toBe(false);
+        expect(isAllowedOrigin('https://localhost')).toBe(false);
+
+        process.env.NODE_ENV = 'test';
+        process.env.CLIENT_URL = 'http://localhost:5173';
+        expect(isAllowedOrigin('http://localhost:5173')).toBe(true);
+        expect(isAllowedOrigin('http://127.0.0.1:5173')).toBe(true);
+        expect(isAllowedOrigin('http://localhost:9999')).toBe(false);
       } finally {
         process.env.NODE_ENV = prevEnv;
         if (prevClientUrl === undefined) {

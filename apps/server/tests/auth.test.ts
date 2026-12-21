@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import { prisma } from '@codecollab/database';
@@ -259,5 +259,65 @@ describe('Auth Endpoints & HttpOnly Cookie Lifecycle', () => {
       : [];
     expect(cleared.some((c) => c.startsWith(`${AUTH_COOKIE_NAME}=;`))).toBe(true);
     expect(cleared.some((c) => c.startsWith(`${REFRESH_COOKIE_NAME}=;`))).toBe(true);
+  });
+
+  it('fails closed on Redis or DB outage without clearing valid refresh cookies on GET /api/auth/session', async () => {
+    const { isRefreshTokenRevoked } = await import('../src/modules/auth/auth.service');
+    const existsSpy = vi.spyOn(redis, 'exists').mockRejectedValueOnce(new Error('ECONNREFUSED'));
+    try {
+      await expect(isRefreshTokenRevoked('test-jti')).rejects.toMatchObject({
+        statusCode: 503,
+        code: 'AUTH_SERVICE_UNAVAILABLE',
+      });
+    } finally {
+      existsSpy.mockRestore();
+    }
+
+    const loginRes = await request(app)
+      .post('/api/auth/login')
+      .set('Origin', TRUSTED_ORIGIN)
+      .send({ identifier: email, password });
+    expect(loginRes.status).toBe(200);
+    const setCookies = Array.isArray(loginRes.headers['set-cookie'])
+      ? loginRes.headers['set-cookie']
+      : [];
+    const refreshCookiePair = setCookies
+      .find((c) => c.startsWith(`${REFRESH_COOKIE_NAME}=`))
+      ?.split(';')[0];
+    expect(refreshCookiePair).toBeDefined();
+
+    // 1. Redis outage during GET /api/auth/session fails closed without clearing refresh cookie
+    const redisOutageSpy = vi.spyOn(redis, 'exists').mockRejectedValueOnce(new Error('ECONNREFUSED'));
+    try {
+      const res = await request(app)
+        .get('/api/auth/session')
+        .set('Cookie', [refreshCookiePair!]);
+      expect(res.status).toBe(200);
+      expect(res.body.data.user).toBeNull();
+      const respCookies = Array.isArray(res.headers['set-cookie'])
+        ? res.headers['set-cookie']
+        : [];
+      expect(respCookies.some((c) => c.startsWith(`${REFRESH_COOKIE_NAME}=;`))).toBe(false);
+    } finally {
+      redisOutageSpy.mockRestore();
+    }
+
+    // 2. Transient DB outage during GET /api/auth/session fails closed without clearing refresh cookie
+    const dbOutageSpy = vi
+      .spyOn(prisma.user, 'findUnique')
+      .mockRejectedValueOnce(new Error('DB temporarily unavailable'));
+    try {
+      const res = await request(app)
+        .get('/api/auth/session')
+        .set('Cookie', [refreshCookiePair!]);
+      expect(res.status).toBe(200);
+      expect(res.body.data.user).toBeNull();
+      const respCookies = Array.isArray(res.headers['set-cookie'])
+        ? res.headers['set-cookie']
+        : [];
+      expect(respCookies.some((c) => c.startsWith(`${REFRESH_COOKIE_NAME}=;`))).toBe(false);
+    } finally {
+      dbOutageSpy.mockRestore();
+    }
   });
 });
