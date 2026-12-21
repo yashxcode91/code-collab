@@ -10,7 +10,12 @@ import type {
   TerminalClientMessage,
   TerminalServerMessage,
 } from '@codecollab/shared';
-import type { WebSocket } from 'ws';
+import WebSocket from 'ws';
+import {
+  getWorkerControlAuthHeaders,
+  getWorkerTerminalWsUrl,
+  isWorkerControlConfigured,
+} from '../sandbox/workerControlClient';
 
 export interface TerminalProcess {
   stdin: Writable;
@@ -221,10 +226,145 @@ export class DockerTerminalSpawner implements TerminalSpawner {
 }
 
 /**
- * Automatically chooses DockerSocketTerminalSpawner when /var/run/docker.sock is available,
- * otherwise falling back cleanly to DockerTerminalSpawner.
+ * Remote PTY spawner that connects over the private Docker network to `worker`'s
+ * authenticated `/internal/terminal` WebSocket bridge, keeping `/var/run/docker.sock` off `server`.
+ */
+export class RemoteWorkerTerminalSpawner implements TerminalSpawner {
+  private sockets = new Map<string, WebSocket>();
+
+  async spawn(containerName: string, cols: number, rows: number): Promise<TerminalProcess> {
+    const url = getWorkerTerminalWsUrl(containerName, cols, rows);
+    const workerWs = new WebSocket(url, {
+      headers: getWorkerControlAuthHeaders(),
+      handshakeTimeout: 10_000,
+    });
+
+    await new Promise<void>((resolve, reject) => {
+      const onOpen = () => {
+        workerWs.off('error', onError);
+        resolve();
+      };
+      const onError = (err: Error) => {
+        workerWs.off('open', onOpen);
+        reject(err);
+      };
+      workerWs.once('open', onOpen);
+      workerWs.once('error', onError);
+    });
+
+    this.sockets.set(containerName, workerWs);
+
+    const stdinStream = new PassThrough();
+    const stdoutStream = new PassThrough();
+    const stderrStream = new PassThrough();
+    const emitter = new EventEmitter();
+    let exited = false;
+    let pendingExitCode: number | null = null;
+    let pendingError: Error | null = null;
+
+    const emitExit = (code: number | null) => {
+      if (exited) return;
+      exited = true;
+      if (this.sockets.get(containerName) === workerWs) {
+        this.sockets.delete(containerName);
+      }
+      if (emitter.listenerCount('exit') > 0) {
+        emitter.emit('exit', code, null);
+      } else {
+        pendingExitCode = code ?? 0;
+      }
+    };
+
+    const emitError = (err: Error) => {
+      if (emitter.listenerCount('error') > 0) {
+        emitter.emit('error', err);
+      } else {
+        pendingError = err;
+      }
+    };
+
+    stdinStream.on('data', (chunk: Buffer) => {
+      if (workerWs.readyState === WebSocket.OPEN) {
+        workerWs.send(
+          JSON.stringify({ type: 'input', data: chunk.toString('utf8') })
+        );
+      }
+    });
+
+    workerWs.on('message', (raw) => {
+      try {
+        const msg = JSON.parse(raw.toString()) as
+          | { type: 'output'; data: string }
+          | { type: 'exit'; exitCode: number }
+          | { type: 'error'; message: string };
+
+        if (msg.type === 'output') {
+          stdoutStream.push(Buffer.from(msg.data, 'utf8'));
+        } else if (msg.type === 'exit') {
+          emitExit(msg.exitCode ?? 0);
+        } else if (msg.type === 'error') {
+          emitError(new Error(msg.message || 'Worker PTY error'));
+        }
+      } catch {
+        // Ignore malformed worker control frame
+      }
+    });
+
+    workerWs.on('close', () => emitExit(0));
+    workerWs.on('error', (err) => {
+      emitError(err);
+    });
+
+    const proc: TerminalProcess = {
+      stdin: stdinStream,
+      stdout: stdoutStream,
+      stderr: stderrStream,
+      kill: () => {
+        if (this.sockets.get(containerName) === workerWs) {
+          this.sockets.delete(containerName);
+        }
+        try {
+          workerWs.close();
+        } catch {
+          // Ignore close errors
+        }
+        stdinStream.end();
+        return true;
+      },
+      on: ((event: string, listener: (...args: any[]) => void) => {
+        emitter.on(event, listener);
+        if (event === 'error' && pendingError) {
+          const errToEmit = pendingError;
+          pendingError = null;
+          queueMicrotask(() => emitter.emit('error', errToEmit));
+        }
+        if (event === 'exit' && pendingExitCode !== null) {
+          const codeToEmit = pendingExitCode;
+          pendingExitCode = null;
+          queueMicrotask(() => emitter.emit('exit', codeToEmit, null));
+        }
+        return proc;
+      }) as TerminalProcess['on'],
+    };
+
+    return proc;
+  }
+
+  async resize(containerName: string, cols: number, rows: number): Promise<void> {
+    const workerWs = this.sockets.get(containerName);
+    if (workerWs && workerWs.readyState === WebSocket.OPEN) {
+      workerWs.send(JSON.stringify({ type: 'resize', cols, rows }));
+    }
+  }
+}
+
+/**
+ * Chooses RemoteWorkerTerminalSpawner when WORKER_CONTROL_URL is configured (production),
+ * otherwise DockerSocketTerminalSpawner when /var/run/docker.sock is available,
+ * falling back to DockerTerminalSpawner in local dev.
  */
 export class AutoDetectTerminalSpawner implements TerminalSpawner {
+  private remoteSpawner = new RemoteWorkerTerminalSpawner();
   private socketSpawner = new DockerSocketTerminalSpawner();
   private cliSpawner = new DockerTerminalSpawner();
 
@@ -237,6 +377,9 @@ export class AutoDetectTerminalSpawner implements TerminalSpawner {
   }
 
   async spawn(containerName: string, cols: number, rows: number): Promise<TerminalProcess> {
+    if (isWorkerControlConfigured()) {
+      return this.remoteSpawner.spawn(containerName, cols, rows);
+    }
     if (this.canUseSocket()) {
       try {
         return await this.socketSpawner.spawn(containerName, cols, rows);
@@ -249,6 +392,10 @@ export class AutoDetectTerminalSpawner implements TerminalSpawner {
   }
 
   async resize(containerName: string, cols: number, rows: number): Promise<void> {
+    if (isWorkerControlConfigured()) {
+      await this.remoteSpawner.resize(containerName, cols, rows);
+      return;
+    }
     if (this.canUseSocket()) {
       await this.socketSpawner.resize(containerName, cols, rows);
     }
