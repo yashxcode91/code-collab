@@ -55,8 +55,8 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=4000
 
-# Install minimal healthcheck tool, OpenSSL for Prisma engine, and Docker CLI
-RUN apk add --no-cache wget ca-certificates openssl docker-cli && addgroup node root
+# Install minimal healthcheck tool and OpenSSL for Prisma engine (no Docker CLI or root required)
+RUN apk add --no-cache wget ca-certificates openssl
 
 # Copy deployed production files from builder
 COPY --from=builder /prod/server /app
@@ -64,8 +64,8 @@ COPY --from=builder /prod/server /app
 # Ensure non-root node user ownership
 RUN chown -R node:node /app
 
-# Run with root to manage isolated DooD execution runners and preview sandboxes via /var/run/docker.sock
-# USER node
+# Run unprivileged without Docker socket access; sandbox/PTY ops delegate to internal worker
+USER node
 
 EXPOSE 4000
 

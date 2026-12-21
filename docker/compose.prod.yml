@@ -69,7 +69,6 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.server
     container_name: devnolith-prod-server
-    user: root
     restart: always
     env_file:
       - path: ../.env.production
@@ -78,9 +77,6 @@ services:
         required: false
     expose:
       - "4000"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - /tmp/devnolith-sandboxes:/tmp/devnolith-sandboxes
     environment:
       NODE_ENV: production
       PORT: 4000
@@ -92,8 +88,9 @@ services:
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-devnolith_default_refresh_secret_min_32_chars_ok}
       CSRF_SECRET: ${CSRF_SECRET:-devnolith_default_csrf_secret_min_32_chars_ok}
       EXECUTION_PUBSUB_SECRET: ${EXECUTION_PUBSUB_SECRET:-devnolith_default_pubsub_secret_min_32_chars_ok}
+      WORKER_CONTROL_URL: http://worker:4001
+      WORKER_CONTROL_SECRET: ${WORKER_CONTROL_SECRET:?WORKER_CONTROL_SECRET must be set in env}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost}
-      SANDBOX_WORKSPACE_DIR: /tmp/devnolith-sandboxes
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
@@ -139,13 +136,19 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /tmp/devnolith-runners:/tmp/devnolith-runners
+      - /tmp/devnolith-sandboxes:/tmp/devnolith-sandboxes
+    expose:
+      - "4001"
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-devnolith_prod_secure_password_postgres}@postgres:5432/${POSTGRES_DB:-devnolith_prod}?schema=public
       REDIS_URL: redis://:${REDIS_PASSWORD:-devnolith_prod_secure_password_redis}@redis:6379
       EXECUTION_PUBSUB_SECRET: ${EXECUTION_PUBSUB_SECRET:-devnolith_default_pubsub_secret_min_32_chars_ok}
+      WORKER_CONTROL_PORT: "4001"
+      WORKER_CONTROL_SECRET: ${WORKER_CONTROL_SECRET:?WORKER_CONTROL_SECRET must be set in env}
       ALLOW_MISSING_RUNNER_IMAGES: "true"
       RUNNER_TEMP_DIR: /tmp/devnolith-runners
+      SANDBOX_WORKSPACE_DIR: /tmp/devnolith-sandboxes
     depends_on:
       postgres:
         condition: service_healthy
