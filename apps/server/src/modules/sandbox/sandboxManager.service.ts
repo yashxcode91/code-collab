@@ -12,6 +12,11 @@ import {
 import { AppError } from '../../utils/AppError';
 import { signPreviewToken } from '../../utils/jwt';
 import { terminalService } from '../terminal/terminal.service';
+import {
+  isWorkerControlConfigured,
+  workerControlClient,
+  type WorkerSandboxControlClient,
+} from './workerControlClient';
 
 const execFileAsync = promisify(execFile);
 
@@ -71,11 +76,19 @@ export interface StartSandboxOptions extends Partial<StartSandboxDTO> {
 export class SandboxManagerService {
   private idleReaperInterval: NodeJS.Timeout | null = null;
   private hasActiveSessionFn: (projectId: string) => boolean;
+  private readonly docker: DockerExecutor;
+  private readonly explicitDockerProvided: boolean;
+  private readonly remoteWorker: WorkerSandboxControlClient | null;
 
   constructor(
-    private readonly docker: DockerExecutor = new CliDockerExecutor(),
-    hasActiveSessionFn?: (projectId: string) => boolean
+    docker?: DockerExecutor,
+    hasActiveSessionFn?: (projectId: string) => boolean,
+    remoteWorker?: WorkerSandboxControlClient | null
   ) {
+    this.explicitDockerProvided = docker !== undefined;
+    this.docker = docker || new CliDockerExecutor();
+    this.remoteWorker =
+      remoteWorker !== undefined ? remoteWorker : workerControlClient;
     this.hasActiveSessionFn =
       hasActiveSessionFn || ((pId) => terminalService.hasActiveSession(pId));
 
@@ -93,6 +106,14 @@ export class SandboxManagerService {
     this.reapIdleSandboxes().catch((err) => {
       console.warn('[SandboxManager] Initial startup reaper sweep notice:', err?.message || err);
     });
+  }
+
+  private useRemoteWorker(): boolean {
+    return (
+      !this.explicitDockerProvided &&
+      this.remoteWorker !== null &&
+      isWorkerControlConfigured()
+    );
   }
 
   /**
@@ -404,14 +425,13 @@ server.listen(PORT, '0.0.0.0', () => {
     });
 
     if (existing && existing.status === 'RUNNING') {
-      const inspectCheck = await this.docker.exec([
-        'inspect',
-        '-f',
-        '{{.State.Running}}',
-        containerName,
-      ]);
+      const isRunning = this.useRemoteWorker()
+        ? await this.remoteWorker!.inspectSandbox(containerName).catch(() => false)
+        : await this.docker
+            .exec(['inspect', '-f', '{{.State.Running}}', containerName])
+            .then((res) => res.exitCode === 0 && res.stdout === 'true');
 
-      if (inspectCheck.exitCode === 0 && inspectCheck.stdout === 'true') {
+      if (isRunning) {
         // Already running and alive!
         await prisma.previewSandbox.update({
           where: { id: existing.id },
@@ -422,22 +442,9 @@ server.listen(PORT, '0.0.0.0', () => {
       }
     }
 
-    // 1. Ensure private Docker bridge network exists
-    await this.ensureSandboxNetwork();
-
-    // 2. Sync branch files to host workspace
-    const hostWorkspaceDir = await this.syncBranchFilesToWorkspace(
-      projectId,
-      branchId
-    );
-
-    // 3. Remove any previous container with this name
-    await this.docker.exec(['rm', '-f', containerName]);
-
-    // 4. Generate signed preview token
+    // Generate signed preview token on the server and keep auth/DB ownership in server
     const previewToken = signPreviewToken({ projectId, branchId, userId });
 
-    // 5. Upsert DB record in STARTING state
     const sandboxRecord = await prisma.previewSandbox.upsert({
       where: {
         projectId_branchId: { projectId, branchId },
@@ -463,6 +470,52 @@ server.listen(PORT, '0.0.0.0', () => {
         lastPingAt: new Date(),
       },
     });
+
+    if (this.useRemoteWorker()) {
+      try {
+        const started = await this.remoteWorker!.startSandbox({
+          projectId,
+          branchId,
+          primaryPort,
+          memoryLimitMb,
+          cpuLimit,
+          command,
+        });
+
+        const updated = await prisma.previewSandbox.update({
+          where: { id: sandboxRecord.id },
+          data: {
+            status: 'RUNNING',
+            containerId: started.containerId,
+            internalIp: started.internalIp,
+            ports: started.ports,
+            startedAt: new Date(),
+            lastPingAt: new Date(),
+          },
+        });
+
+        return this.mapToDto(updated);
+      } catch (err: any) {
+        await prisma.previewSandbox.update({
+          where: { id: sandboxRecord.id },
+          data: { status: 'FAILED', errorMessage: err?.message || 'Worker start failed' },
+        });
+        if (err instanceof AppError) throw err;
+        throw new AppError(
+          500,
+          'SANDBOX_SPAWN_FAILED',
+          err?.message || 'Failed to launch sandbox container via worker'
+        );
+      }
+    }
+
+    // Local/test fallback when WORKER_CONTROL_URL is not configured
+    await this.ensureSandboxNetwork();
+    const hostWorkspaceDir = await this.syncBranchFilesToWorkspace(
+      projectId,
+      branchId
+    );
+    await this.docker.exec(['rm', '-f', containerName]);
 
     // 6. Assemble secure Docker run arguments
     const runArgs = [
@@ -615,8 +668,12 @@ server.listen(PORT, '0.0.0.0', () => {
 
         try {
           // Gracefully stop container and remove to reclaim 100% host RAM
-          await this.docker.exec(['stop', '-t', '2', sb.containerName]);
-          await this.docker.exec(['rm', '-f', sb.containerName]);
+          if (this.useRemoteWorker()) {
+            await this.remoteWorker!.stopSandbox(sb.containerName);
+          } else {
+            await this.docker.exec(['stop', '-t', '2', sb.containerName]);
+            await this.docker.exec(['rm', '-f', sb.containerName]);
+          }
 
           await prisma.previewSandbox.update({
             where: { id: sb.id },
@@ -640,26 +697,32 @@ server.listen(PORT, '0.0.0.0', () => {
 
     // 3. Purge orphaned Docker containers (matching `cc-sbx-*` without active RUNNING session)
     try {
-      const psResult = await this.docker.exec([
-        'ps',
-        '--filter',
-        'name=cc-sbx-',
-        '--format',
-        '{{.Names}}',
-      ]);
-      if (psResult.exitCode === 0 && psResult.stdout) {
-        const runningDockerContainers = psResult.stdout
-          .split('\n')
-          .map((c) => c.trim())
-          .filter((c) => c.startsWith('cc-sbx-'));
+      if (this.useRemoteWorker()) {
+        stoppedCount += await this.remoteWorker!.pruneOrphanSandboxes(
+          Array.from(activeContainerNames)
+        );
+      } else {
+        const psResult = await this.docker.exec([
+          'ps',
+          '--filter',
+          'name=cc-sbx-',
+          '--format',
+          '{{.Names}}',
+        ]);
+        if (psResult.exitCode === 0 && psResult.stdout) {
+          const runningDockerContainers = psResult.stdout
+            .split('\n')
+            .map((c) => c.trim())
+            .filter((c) => c.startsWith('cc-sbx-'));
 
-        for (const containerName of runningDockerContainers) {
-          if (!activeContainerNames.has(containerName)) {
-            console.log(
-              `[SandboxManager] Purging orphan sandbox container ${containerName} from Docker host`
-            );
-            await this.docker.exec(['rm', '-f', containerName]);
-            stoppedCount++;
+          for (const containerName of runningDockerContainers) {
+            if (!activeContainerNames.has(containerName)) {
+              console.log(
+                `[SandboxManager] Purging orphan sandbox container ${containerName} from Docker host`
+              );
+              await this.docker.exec(['rm', '-f', containerName]);
+              stoppedCount++;
+            }
           }
         }
       }
@@ -688,8 +751,12 @@ server.listen(PORT, '0.0.0.0', () => {
     const containerName = sandbox.containerName;
 
     // Gracefully stop with 2s timeout then remove
-    await this.docker.exec(['stop', '-t', '2', containerName]);
-    await this.docker.exec(['rm', '-f', containerName]);
+    if (this.useRemoteWorker()) {
+      await this.remoteWorker!.stopSandbox(containerName);
+    } else {
+      await this.docker.exec(['stop', '-t', '2', containerName]);
+      await this.docker.exec(['rm', '-f', containerName]);
+    }
 
     const updated = await prisma.previewSandbox.update({
       where: { id: sandbox.id },
@@ -717,14 +784,13 @@ server.listen(PORT, '0.0.0.0', () => {
     if (!sandbox) return null;
 
     if (sandbox.status === 'RUNNING') {
-      const inspectCheck = await this.docker.exec([
-        'inspect',
-        '-f',
-        '{{.State.Running}}',
-        sandbox.containerName,
-      ]);
+      const isRunning = this.useRemoteWorker()
+        ? await this.remoteWorker!.inspectSandbox(sandbox.containerName).catch(() => false)
+        : await this.docker
+            .exec(['inspect', '-f', '{{.State.Running}}', sandbox.containerName])
+            .then((res) => res.exitCode === 0 && res.stdout === 'true');
 
-      if (inspectCheck.exitCode !== 0 || inspectCheck.stdout !== 'true') {
+      if (!isRunning) {
         const updated = await prisma.previewSandbox.update({
           where: { id: sandbox.id },
           data: { status: 'STOPPED', internalIp: null, stoppedAt: new Date() },
@@ -750,6 +816,10 @@ server.listen(PORT, '0.0.0.0', () => {
 
     if (!sandbox) {
       throw new AppError(404, 'SANDBOX_NOT_FOUND', 'Preview sandbox not found');
+    }
+
+    if (this.useRemoteWorker()) {
+      return this.remoteWorker!.getSandboxLogs(sandbox.containerName, tail);
     }
 
     const logResult = await this.docker.exec([
