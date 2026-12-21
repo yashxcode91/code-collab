@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import path from 'node:path';
 import { verifyRunnerImagesAvailable } from './config/runtimes';
+import { createSandboxControlServer } from './services/sandboxControlServer';
 import { createExecutionWorker, reconcileStaleExecutions } from './worker';
 
 // Load monorepo root `.env` when running via `pnpm --filter @codecollab/worker dev`
@@ -33,12 +34,18 @@ const bootstrap = async () => {
   const { shutdown } = createExecutionWorker();
   console.log('⚙️  CodeCollab Execution Worker listening on queue codecollab-execution');
 
+  const sandboxControl = await createSandboxControlServer();
+  console.log(
+    `🛡️  CodeCollab Sandbox & PTY control server listening on port ${sandboxControl.port}`
+  );
+
   let shuttingDown = false;
   const handleSignal = async (signal: string) => {
     if (shuttingDown) return;
     shuttingDown = true;
     console.log(`\n${signal} received — shutting down execution worker cleanly...`);
     try {
+      await sandboxControl.close();
       await shutdown();
     } finally {
       process.exit(0);
