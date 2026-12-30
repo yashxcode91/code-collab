@@ -1,0 +1,25 @@
+# Devnolith
+
+> Real-time collaborative cloud IDE featuring Yjs CRDT multi-user editing, isolated Docker execution sandboxes, interactive container terminals, live web preview, Git-style branching and snapshots, and streaming Gemini AI assistance.
+
+Devnolith (CodeCollab Studio) enables engineering teams to write, debug, run, and preview code together directly in the browser without local setup.
+
+## Public Pages
+
+- [Home](https://devnolith.in/): Product overview covering the collaborative Monaco editor, real-time Yjs CRDT sync, isolated Docker execution, live preview, and AI assistant.
+- [Product Roadmap & Architecture](https://devnolith.in/roadmap): Production stack breakdown, completed milestones, and upcoming engineering features.
+- [Terms of Service](https://devnolith.in/terms): Platform terms of service and acceptable sandbox usage policy.
+- [Privacy Policy](https://devnolith.in/privacy): Account, workspace, and telemetry privacy policy.
+
+## Core Architecture
+
+- **Real-Time Collaboration**: Yjs CRDT binary delta synchronization over Socket.IO with multi-cursor presence, per-file access control (ACL), and workspace chat.
+- **Isolated Code Execution**: Ephemeral per-run Docker containers orchestrated via BullMQ and Redis (`--network=none`, `--read-only`, `--cap-drop=ALL`, non-root UID `10001`, strict memory/CPU/PID limits).
+- **Interactive Terminal & Live Preview**: Owner-only container PTY shell over WebSockets (`xterm.js`) and authenticated HTTP/WebSocket preview routing via an internal worker control bridge.
+- **Branching & Snapshots**: Instant Git-style branches, point-in-time workspace snapshots, and diff/rollback workflows backed by PostgreSQL.
+- **AI Assistance**: Context-aware streaming explanations and diagnostics via Server-Sent Events (SSE).
+
+## Optional
+
+- [Sitemap](https://devnolith.in/sitemap.xml): XML sitemap of public indexable pages.
+- [Robots](https://devnolith.in/robots.txt): Crawler directives for public and authenticated routes.
